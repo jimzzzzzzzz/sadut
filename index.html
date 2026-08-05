@@ -414,7 +414,7 @@ import {
 (async function(){
   "use strict";
 
-  const ADMIN_EMAIL = "POISTETTU";
+  const ADMIN_UID = ""; // TODO: täytä oma Firebase-käyttäjän UID tähän
 
   const firebaseConfig = {
     apiKey: "AIzaSyBmZd44fIrnUbLrlWjoRYsyc1Z9zRJYcOg",
@@ -502,7 +502,7 @@ import {
       return;
     }
     currentUser = user;
-    isAdmin = user.email === ADMIN_EMAIL;
+    isAdmin = user.uid === ADMIN_UID;
     if (isAdmin){
       applyRoleUI();
       showApp();
