@@ -435,6 +435,7 @@ import {
   const BGMUSIC_KEY = "satukirjasto-bgmusic";
 
   let isAdmin = false;
+  let canEdit = false;
   let currentUser = null;
 
   // ---------- Theme (day/night) ----------
@@ -469,7 +470,7 @@ import {
   }
   function applyRoleUI(){
     document.getElementById("settingsBtn").style.display = isAdmin ? "" : "none";
-    document.querySelector(".toolbar").style.display = isAdmin ? "" : "none";
+    document.getElementById("addStoryBtn").style.display = canEdit ? "" : "none";
   }
 
   async function ensureUserDoc(user){
@@ -497,6 +498,7 @@ import {
   onAuthStateChanged(auth, async (user) => {
     if (!user){
       isAdmin = false;
+      canEdit = false;
       currentUser = null;
       showAuthGate();
       return;
@@ -504,6 +506,7 @@ import {
     currentUser = user;
     isAdmin = user.uid === ADMIN_UID;
     if (isAdmin){
+      canEdit = true;
       applyRoleUI();
       showApp();
       await refreshLibrary();
@@ -511,6 +514,7 @@ import {
     }
     try {
       const data = await ensureUserDoc(user);
+      canEdit = !!data.access;
       if (data.access){
         applyRoleUI();
         showApp();
