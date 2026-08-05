@@ -841,9 +841,9 @@ import {
           <button class="icon-btn" data-action="read" data-id="${s.id}" aria-label="Lue">📖</button>
           ${s.audioUrl
             ? `<button class="play-icon-btn" data-action="play" data-id="${s.id}" aria-label="Toista">▶</button>`
-            : (isAdmin ? `<button class="icon-btn" data-action="narrate" data-id="${s.id}" aria-label="Luo äänikirja">🎙</button>` : "")}
-          ${isAdmin ? `<button class="icon-btn" data-action="edit" data-id="${s.id}" aria-label="Muokkaa">✏️</button>` : ""}
-          ${isAdmin ? `<button class="icon-btn danger" data-action="delete" data-id="${s.id}" aria-label="Poista">🗑</button>` : ""}
+            : (canEdit ? `<button class="icon-btn" data-action="narrate" data-id="${s.id}" aria-label="Luo äänikirja">🎙</button>` : "")}
+          ${canEdit ? `<button class="icon-btn" data-action="edit" data-id="${s.id}" aria-label="Muokkaa">✏️</button>` : ""}
+          ${canEdit ? `<button class="icon-btn danger" data-action="delete" data-id="${s.id}" aria-label="Poista">🗑</button>` : ""}
         </div>
       </div>
     `).join("");
