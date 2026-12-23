@@ -21,10 +21,14 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <title>Satukirjasto</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/londrina-solid-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/andika-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:'Londrina Solid';font-weight:400;font-display:swap;src:url(fonts/londrina-solid-400.woff2) format('woff2');}
+  @font-face{font-family:'Londrina Solid';font-weight:900;font-display:swap;src:url(fonts/londrina-solid-900.woff2) format('woff2');}
+  @font-face{font-family:'Andika';font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format('woff2');}
+  @font-face{font-family:'Andika';font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format('woff2');}
+
   /* The app is a landscape cut from paper: sky on top, story shelves on the ground,
      grass (the tab bar) in front. The sun or moon crosses the sky as a story plays. */
   :root{
@@ -45,6 +49,9 @@
     --plank-ink:#553b1c;
     --paper:#fffdf6;
     --shade:rgba(24,32,74,.26);
+    --switch-off:#8b93b5;
+    --switch-on:#2c7a57;
+    --on-berry:#fff;
     --bar:64px;
     --edge:max(18px, calc((100vw - 1120px) / 2));
     --font-display:'Londrina Solid','Arial Narrow',sans-serif;
@@ -67,6 +74,9 @@
     --plank-ink:#e2e7ff;
     --paper:#151c3c;
     --shade:rgba(3,6,24,.5);
+    --switch-off:#5a66a3;
+    --switch-on:#4fae84;
+    --on-berry:#1c1430;
   }
 
   /* Sky and hills. s1 is the far edge of the sky, s4 the glow around the sun or moon. */
@@ -179,10 +189,12 @@
   }
   /* Thick pages of a board book */
   .volume{
-    display:block;border-radius:4% 7% 7% 4% / 3.2% 5.6% 5.6% 3.2%;
+    position:relative;display:block;border-radius:4% 7% 7% 4% / 3.2% 5.6% 5.6% 3.2%;
     box-shadow:1px 1px 0 #fffaf0, 2px 2px 0 #fffaf0, 3px 3px 0 #eadfc8, 4px 4px 0 #cdbd9d, 7px 10px 14px var(--shade);
   }
   html[data-theme="night"] .volume{box-shadow:1px 1px 0 #d9d6e6, 2px 2px 0 #d9d6e6, 3px 3px 0 #aba9c6, 4px 4px 0 #6f719b, 7px 10px 14px var(--shade);}
+  .kept-mark{position:absolute;right:7px;top:7px;width:26px;height:26px;border-radius:50%;background:#2c7a57;color:#fff;box-shadow:0 0 0 2px #fff;}
+  .kept-mark .i{width:26px;height:26px;stroke-width:2;}
   .thumb{width:46px;flex:none;}
   .cover.thumb .cover-title,.cover.thumb .cover-hill{display:none;}
   .cover.thumb img{height:100%;}
@@ -235,6 +247,7 @@
 
   .empty-state{text-align:center;padding:26px 28px 0;max-width:440px;margin:0 auto;}
   .empty-state svg.friends{width:min(300px, 80%);height:auto;display:block;margin:0 auto 14px;}
+  .empty-state svg.friends.small{width:112px;}
   .empty-state h3{font-size:1.9rem;margin-bottom:8px;}
   .empty-state p{color:var(--muted);margin-bottom:22px;text-wrap:balance;}
   .empty-state .fine{padding:0;margin:26px 0 0;font-size:.88rem;}
@@ -307,6 +320,7 @@
     background:var(--sun);color:var(--on-sun);box-shadow:0 4px 0 var(--sun-edge);transition:transform .1s ease, box-shadow .1s ease;
   }
   .play-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sun-edge);}
+  .sound-bar{padding-left:0;}
   .player .icon-btn{background:none;box-shadow:none;width:44px;color:var(--muted);}
   .mini-sky{position:absolute;left:18px;right:18px;top:-2px;height:4px;border-radius:2px;background:var(--line);}
   .mini-sky i{position:absolute;left:0;top:0;height:100%;width:calc(var(--progress, 0) * 100%);border-radius:2px;background:var(--sun);}
@@ -394,6 +408,13 @@
   #rateValue{font-family:var(--font-body);font-weight:700;font-size:1.3rem;}
   .tool.on{background:var(--panel);}
 
+  .sound-strip{display:flex;align-items:center;gap:4px;width:min(100%, 400px);margin:0 auto;padding:7px 14px 7px 8px;border-radius:32px;background:var(--panel);}
+  .sound-pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:left;line-height:1.25;}
+  .sound-pick small{display:block;color:var(--muted);font-size:.86rem;}
+  .sound-pick > span:last-child{min-width:0;}
+  .sound-pick b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);font-weight:400;font-size:1.25rem;line-height:1.15;}
+  .switch-btn{display:flex;align-items:center;justify-content:center;flex:none;width:66px;height:50px;padding:0;border:0;border-radius:25px;background:none;}
+
   /* Reading page */
   .layer.reader{background:var(--paper);}
   @media (min-width:660px){ .reader .picture{margin-top:28px;} }
@@ -413,6 +434,8 @@
   .read-bar .big-a{font-size:1.75rem;}
   .read-bar .listen{background:var(--sun);color:var(--on-sun);}
   .read-bar button:disabled{opacity:.35;}
+  .read-bar [aria-checked="true"]{background:var(--ground);color:var(--ink);}
+  @media (max-width:370px){ .read-bar button{min-width:46px;padding:0 10px;} .read-bar [data-close] span{display:none;} }
 
   /* ---------- Dialogs ---------- */
   .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,44,.62);}
@@ -439,15 +462,77 @@
   .hint a{color:var(--ink);}
   .stack{display:grid;gap:14px;}
   .progress-note{margin-top:14px;text-align:center;}
-  .tracks{display:grid;gap:10px;margin-bottom:20px;}
-  .track{display:flex;align-items:center;gap:10px;min-height:60px;padding:7px 8px 7px 18px;border-radius:18px;background:var(--panel);}
-  .track.on{box-shadow:inset 0 0 0 3px var(--sun);}
-  .track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .track .icon-btn{background:none;box-shadow:none;}
   .sleep-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .sleep-options button{min-height:58px;border:0;border-radius:20px;background:var(--panel);font-family:var(--font-display);font-size:1.35rem;}
   .sleep-options button[aria-pressed="true"]{background:var(--sun);color:var(--on-sun);}
   .sleep-options .full{grid-column:1/-1;}
+
+  /* ---------- Switches and rows of settings ---------- */
+  .switch{position:relative;flex:none;display:block;width:58px;height:34px;border-radius:17px;background:var(--switch-off);transition:background .15s ease;}
+  .switch::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(10,14,50,.22);transition:transform .18s ease;}
+  [aria-checked="true"] > .switch{background:var(--switch-on);}
+  [aria-checked="true"] > .switch::after{transform:translateX(24px);}
+  .settings{display:grid;gap:10px;margin:22px 0 14px;}
+  .setting{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 14px 10px 18px;border:0;border-radius:20px;background:var(--panel);text-align:left;}
+  .setting > span{flex:1;min-width:0;}
+  .setting small{display:block;color:var(--muted);font-size:.92rem;line-height:1.35;}
+  .setting input[type=range]{flex:1;min-width:0;width:100%;margin:0;}
+  .setting > b{font-weight:400;color:var(--muted);}
+  .loop-setting{margin-bottom:20px;}
+
+  /* ---------- Background sounds: round stickers ---------- */
+  .sticker{display:block;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;}
+  .sticker svg{display:block;width:100%;height:100%;}
+  .sound{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;padding:0;border:0;background:none;text-align:center;font-size:.9rem;line-height:1.18;overflow-wrap:break-word;hyphens:auto;}
+  .sound-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;}
+  .sound .sticker{width:76px;height:76px;transition:transform .12s ease;}
+  .sound:active .sticker{transform:scale(.95);}
+  .sound-disc{position:relative;display:block;padding:4px;border-radius:50%;}
+  .sound[aria-pressed="true"] .sound-disc{box-shadow:0 0 0 4px var(--berry);}
+  .sound[aria-pressed="true"]{font-weight:700;}
+  .sound-badge{position:absolute;right:0;bottom:0;display:none;width:28px;height:28px;padding:4px;border-radius:50%;background:var(--berry);color:var(--on-berry);box-shadow:0 0 0 3px var(--ground);}
+  .sound-badge .i{width:20px;height:20px;}
+  .sound[aria-pressed="true"] .sound-badge,.editing .sound .sound-badge{display:block;}
+  .editing .sound .sound-badge{background:var(--sun);color:var(--on-sun);}
+  .shelf-head .sticker{width:36px;height:36px;}
+  #volumeRow{margin-bottom:20px;min-height:50px;}
+  .add-sound{margin-top:20px;}
+  .sound-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(78px, 1fr));gap:14px 8px;}
+  .sound-row{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;padding:6px var(--edge);scrollbar-width:none;}
+  .sound-row::-webkit-scrollbar{display:none;}
+  .sound-row .sound{flex:none;width:92px;}
+  .sound-row .sound .sticker{width:84px;height:84px;}
+  .picture-picks{display:grid;grid-template-columns:repeat(auto-fill, minmax(62px, 1fr));gap:10px;}
+  .picture-picks button{padding:4px;border:0;border-radius:50%;background:none;justify-self:center;}
+  .picture-picks .sticker{width:56px;height:56px;}
+  .picture-picks button[aria-pressed="true"]{box-shadow:0 0 0 4px var(--berry);}
+  .credits + .credits{margin-top:0;}
+  .credits{margin-top:14px;color:var(--muted);font-size:.92rem;}
+  .credits summary{display:inline-block;padding:10px 0;color:var(--ink);cursor:pointer;}
+  .credits p{margin-bottom:10px;}
+  .credits a{color:var(--ink);}
+  .file-row{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:12px 16px 14px 12px;border-radius:20px;background:var(--panel);}
+  .file-text{flex:1;min-width:0;}
+  .file-text b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;}
+  .file-text small{display:block;color:var(--muted);font-size:.92rem;}
+  .progress{position:relative;height:44px;border-radius:22px;overflow:hidden;background:var(--panel);text-align:center;line-height:44px;}
+  .progress i{position:absolute;left:0;top:0;height:100%;width:calc(var(--done, 0) * 100%);background:var(--sun);transition:width .2s linear;}
+  .progress span{position:relative;}
+  html[data-theme="night"] .progress{text-shadow:0 0 4px #141b42, 0 0 4px #141b42;}
+
+  /* ---------- Stories kept on this device ---------- */
+  .offline-note{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px auto 0;padding:10px 20px;width:max-content;max-width:calc(100% - 36px);border-radius:22px;background:var(--panel);}
+  .keep-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 18px;margin:-12px 0 20px;}
+  .keep-row .ok{display:inline-flex;align-items:center;gap:9px;min-height:48px;}
+  .keep-row .ok .i{border-radius:50%;background:#2c7a57;color:#fff;}
+  .keep-row .progress{width:min(100%, 260px);margin:4px 0;}
+  .kept-list{display:grid;gap:8px;margin:4px 0 10px;}
+  .kept-item{display:flex;align-items:center;gap:12px;}
+  .kept-item .cover{width:44px;flex:none;}
+  .kept-item span.name{flex:1;min-width:0;}
+  .kept-item small{display:block;color:var(--muted);font-size:.92rem;}
+  .kept-item .icon-btn{background:none;box-shadow:none;}
+  #keepProgress{margin-bottom:18px;}
 
   .toast{
     position:fixed;z-index:100;left:50%;bottom:calc(var(--bar) + 34px + env(safe-area-inset-bottom));transform:translateX(-50%);
@@ -498,9 +583,17 @@
   @media (max-height:700px){
     .sky-stage{width:min(100%, 330px);}
     #playerPage{--y:215px;--ring:1.2;}
-    .player-ground{padding-top:54px;gap:12px;}
+    .player-ground{padding-top:54px;gap:10px;}
+    .tool{padding:4px 2px;}
     .player-ground h2{font-size:1.55rem;}
     .transport .play-btn{width:74px;height:74px;}
+  }
+  @media (max-height:600px) and (orientation:portrait){
+    .sky-stage{width:min(100%, 264px);}
+    #playerPage{--y:186px;--ring:1;}
+    .player-ground{padding-top:46px;gap:7px;}
+    .transport .play-btn{width:66px;height:66px;}
+    .tool b{height:24px;}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important;}
@@ -537,7 +630,12 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M4.500 14.500A8 8 0 0 0 14.500 4.500a8 8 0 1 1-10 10z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.500" y="6.500" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11 12 15.500l4.500-4.500M4.500 15.500v4h15v-4"/></symbol>
+  <symbol id="i-kept" viewBox="0 0 24 24"><path d="M12 6v8.500M8.300 11 12 14.700l3.700-3.700M8 18h8"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M8.300 7.600a6 6 0 0 1 9.300 3.300 3.800 3.800 0 0 1 2.700 5.600M17 18.500H7a4.600 4.600 0 0 1-1-9.100M4 4l16.500 16.500"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="m16.500 3.500 3.500 3-3.500 3M20 6.500H8.500A4.500 4.500 0 0 0 4 11v.5M7.500 20.500l-3.500-3 3.500-3M4 17.500h11.500A4.500 4.500 0 0 0 20 13v-.5"/></symbol>
+  <symbol id="i-quiet" viewBox="0 0 24 24"><path d="M4.500 9.500v5H8l5 4v-13l-5 4z"/></symbol>
+  <symbol id="i-loud" viewBox="0 0 24 24"><path d="M3 9.500v5h3.500l5 4v-13l-5 4zM15 9a4.200 4.200 0 0 1 0 6M17.800 6.200a8.200 8.200 0 0 1 0 11.600"/></symbol>
   <symbol id="sun" viewBox="0 0 100 100"><g fill="#ffbe3d" stroke="#ffbe3d" stroke-width="3" stroke-linejoin="round"><path d="M50 2 L57 17 H43Z" transform="rotate(0 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(30 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(60 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(90 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(120 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(150 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(180 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(210 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(240 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(270 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(300 50 50)"/><path d="M50 2 L57 17 H43Z" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="33" fill="#ffd662"/><g fill="#2b2140"><circle cx="40" cy="47" r="3.4"/><circle cx="60" cy="47" r="3.4"/></g><g fill="#f58f9c" opacity=".8"><ellipse cx="32" cy="55" rx="5" ry="4"/><ellipse cx="68" cy="55" rx="5" ry="4"/></g><path d="M42 56q8 8 16 0" fill="none" stroke="#2b2140" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="moon" viewBox="0 0 100 100"><g transform="translate(-9 0) rotate(-14 50 50)"><path d="M27.900 14.300A42 42 0 1 1 27.900 85.700A40 40 0 0 0 27.900 14.300Z" fill="#ffe9a8" stroke="#ffe9a8" stroke-width="4" stroke-linejoin="round"/><g fill="#f7d383"><ellipse cx="74" cy="26" rx="5" ry="4.500"/><ellipse cx="79" cy="70" rx="5.500" ry="5"/></g><ellipse cx="75" cy="55" rx="5.500" ry="4.400" fill="#f58f9c" opacity=".8"/><g fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round"><path d="M61 44q6 5 12 0"/><path d="M57 61q5 5 11 2"/></g></g></symbol>
   <symbol id="sky-things">
@@ -596,7 +694,7 @@
     <header class="topbar scene-text">
       <div class="brand">Satukirjasto</div>
       <div class="topbar-actions">
-        <button class="icon-btn" id="bgMusicBtn" aria-label="Taustamusiikki"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></button>
+        <button class="icon-btn" id="soundsBtn" data-action="sounds" aria-label="Taustaäänet"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></button>
         <button class="icon-btn" id="themeToggleBtn" aria-label="Vaihda yöksi"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
       </div>
     </header>
@@ -611,6 +709,7 @@
     <div class="hero-actions" id="heroActions"></div>
     <p class="hero-note" id="heroNote" hidden></p>
 
+    <p class="offline-note" id="offlineNote" role="status" hidden><svg class="i" aria-hidden="true"><use href="#i-offline"/></svg><span></span></p>
     <div id="emptyState" class="empty-state" hidden></div>
     <div id="library"></div>
   </main>
@@ -645,6 +744,8 @@
     <div class="page-head scene"><h1>Aikuisille</h1><svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/><path d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/></svg></div>
     <div class="rows">
       <button class="row-btn main" id="addStoryBtn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span><b>Uusi satu</b><small>Liitä teksti ja kuvat. Voit luoda myös äänikirjan.</small></span></button>
+      <button class="row-btn" data-action="sounds"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg><span><b>Taustaäänet</b><small>Lisää omaa musiikkia ja muita ääniä</small></span></button>
+      <button class="row-btn" id="keepBtn"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><b>Ladatut sadut</b><small id="keepSummary">Sadut toimivat ladattuina ilman nettiä</small></span></button>
       <button class="row-btn" id="settingsBtn"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span><b>Lukijan ääni</b><small>ElevenLabs-avain, ääni ja laatu</small></span></button>
       <button class="row-btn" id="signOutBtn"><svg class="i" aria-hidden="true"><use href="#i-exit"/></svg><span><b>Kirjaudu ulos</b><small id="signedInAs"></small></span></button>
     </div>
@@ -668,6 +769,19 @@
     </button>
     <button class="play-btn" id="playPauseBtn" aria-label="Tauko"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
     <button class="icon-btn" id="closePlayerBtn" aria-label="Sulje soitin"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+
+  <!-- The same bar when only a background sound is playing -->
+  <div class="player sound-bar" id="soundBar" hidden>
+    <button class="player-open" data-action="sounds" aria-label="Avaa taustaäänet">
+      <span class="sticker" id="soundBarArt"></span>
+      <span class="player-info">
+        <span class="player-title" id="soundBarName" style="display:block"></span>
+        <span class="player-time" id="soundBarNote"></span>
+      </span>
+    </button>
+    <button class="play-btn" id="soundBarBtn" aria-label="Tauko"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+    <button class="icon-btn" id="soundBarClose" aria-label="Sulje taustaääni"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 
   <nav class="tabs" aria-label="Päävalikko">
@@ -721,13 +835,17 @@
     <div class="tools">
       <button class="tool" id="sleepBtn"><b><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></b><span id="sleepLabel">Uniajastin</span></button>
       <button class="tool" id="rateBtn"><b id="rateValue">1×</b>Nopeus</button>
-      <button class="tool" id="playerMusicBtn"><b><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></b>Musiikki</button>
       <button class="tool" id="readAlongBtn"><b><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></b>Lue mukana</button>
+    </div>
+    <div class="sound-strip">
+      <button class="sound-pick" data-action="sounds"><span class="sticker" id="stripArt"></span><span><small>Taustaääni</small><b id="stripName"></b></span></button>
+      <button class="switch-btn" id="stripSwitch" role="switch" aria-checked="false" aria-label="Taustaääni"><i class="switch"></i></button>
     </div>
   </div>
 </div>
 <audio id="audioEl" preload="metadata"></audio>
-<audio id="bgAudioEl" loop preload="none"></audio>
+<audio id="bgAudioEl" preload="none"></audio>
+<audio id="bgAudioEl2" preload="none"></audio>
 
 <!-- Reading page -->
 <div class="layer reader" id="readOverlay" role="dialog" aria-modal="true" aria-labelledby="readTitle" tabindex="-1" hidden>
@@ -737,10 +855,74 @@
     <div class="read-body" id="readBody"></div>
   </article>
   <div class="read-bar">
-    <button data-close aria-label="Sulje satu"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg>Sulje</button>
+    <button data-close aria-label="Sulje satu"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg><span>Sulje</span></button>
     <button class="small-a" id="textSmallerBtn" aria-label="Pienempi teksti">A</button>
     <button class="big-a" id="textBiggerBtn" aria-label="Suurempi teksti">A</button>
+    <button id="readSoundBtn" role="switch" aria-checked="false" aria-label="Taustaääni"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></button>
     <button class="listen" id="readListenBtn" aria-label="Kuuntele"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+  </div>
+</div>
+
+<!-- Background sounds -->
+<div class="overlay" id="soundOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="soundTitle" tabindex="-1">
+    <div class="modal-head"><h2 id="soundTitle">Taustaäänet</h2><button class="icon-btn" data-close aria-label="Sulje"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="setting" id="volumeRow"><svg class="i" aria-hidden="true"><use href="#i-quiet"/></svg><input type="range" id="soundVolume" min="0" max="100" value="50" aria-label="Taustaäänen voimakkuus"><svg class="i" aria-hidden="true"><use href="#i-loud"/></svg></div>
+    <div class="sound-grid" id="soundGrid"></div>
+    <button class="btn-secondary add-sound" id="addSoundBtn" data-action="add-sound" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Lisää oma ääni</button>
+    <div class="settings" id="soundSettings">
+      <button class="setting" id="afterSwitch" role="switch" aria-checked="true"><span>Jatkuu, kun satu loppuu</span><i class="switch"></i></button>
+      <button class="setting" id="soundSleepBtn"><span>Uniajastin</span><b id="soundSleepLabel">Ei päällä</b></button>
+    </div>
+    <button class="text-btn" id="editSoundsBtn" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg><span>Muokkaa omia ääniä</span></button>
+    <details class="credits" id="moreSounds" hidden><summary>Mistä saa lisää ilmaisia ääniä?</summary>
+      <p><a href="https://pixabay.com/music/search/baby%20sleep/" target="_blank" rel="noopener">Pixabay</a>: unimusiikkia ja tuutulauluja.</p>
+      <p><a href="https://bigsoundbank.com/" target="_blank" rel="noopener">BigSoundBank</a>: luontoa, kohinaa ja kodin ääniä. Valitse muodoksi MP3.</p>
+      <p><a href="https://freesound.org/" target="_blank" rel="noopener">Freesound</a>: valitse lisenssiksi Creative Commons 0. Lataamiseen tarvitaan tunnus.</p>
+      <p>Lataa tiedosto ensin tähän laitteeseen ja paina sitten Lisää oma ääni.</p>
+    </details>
+    <details class="credits"><summary>Äänien tekijät</summary><div id="soundCredits"></div></details>
+  </div>
+</div>
+<input type="file" id="soundFileInput" accept="audio/*" hidden>
+
+<!-- Add or edit a sound -->
+<div class="overlay" id="soundForm" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="soundFormTitle" tabindex="-1">
+    <div class="modal-head"><h2 id="soundFormTitle">Lisää ääni</h2><button class="icon-btn" data-close aria-label="Sulje"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="file-row">
+      <button class="play-btn" id="soundPreviewBtn" type="button" aria-label="Kuuntele"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+      <span class="file-text"><b id="soundFileName"></b><small id="soundFileInfo"></small></span>
+      <button class="link-btn" id="soundChangeFile" type="button">Vaihda</button>
+    </div>
+    <div class="field">
+      <label for="soundNameInput">Nimi</label>
+      <input type="text" id="soundNameInput" maxlength="40" placeholder="Esim. Äidin tuutulaulu" autocomplete="off">
+    </div>
+    <div class="field">
+      <span class="field-name" id="soundPictureLabel">Kuva</span>
+      <div class="picture-picks" id="soundPictures" role="group" aria-labelledby="soundPictureLabel"></div>
+    </div>
+    <button class="setting loop-setting" id="loopSwitch" type="button" role="switch" aria-checked="true"><svg class="i" aria-hidden="true"><use href="#i-loop"/></svg><span><b>Toista jatkuvasti</b><small id="loopHint"></small></span><i class="switch"></i></button>
+    <div class="stack">
+      <button class="btn-primary" id="saveSoundBtn" type="button">Tallenna ääni</button>
+      <div class="progress" id="soundProgress" role="status" hidden><i></i><span></span></div>
+      <button class="text-btn danger" id="deleteSoundBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Poista ääni</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stories kept on this device -->
+<div class="overlay" id="keepOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="keepTitle" tabindex="-1">
+    <div class="modal-head"><h2 id="keepTitle">Ladatut sadut</h2><button class="icon-btn" data-close aria-label="Sulje"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="hint">Ladattu satu toimii ilman nettiä: teksti, kuvat ja äänikirja. Lataukset ovat vain tässä laitteessa.</p>
+    <div class="settings">
+      <button class="setting" id="keepAllSwitch" role="switch" aria-checked="false"><span><b>Pidä kaikki sadut ladattuina</b><small>Uudet sadut latautuvat itsestään wifissä.</small></span><i class="switch"></i></button>
+    </div>
+    <div id="keepProgress" role="status" hidden></div>
+    <div class="kept-list" id="keepList"></div>
+    <button class="text-btn danger" id="dropAllBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Poista kaikki lataukset</button>
   </div>
 </div>
 
@@ -748,24 +930,8 @@
 <div class="overlay" id="sleepOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sleepTitle" tabindex="-1">
     <div class="modal-head"><h2 id="sleepTitle">Uniajastin</h2><button class="icon-btn" data-close aria-label="Sulje"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <p class="hint">Satu ja taustamusiikki hiljenevät, kun aika on kulunut.</p>
+    <p class="hint">Satu ja taustaääni hiljenevät, kun aika on kulunut.</p>
     <div class="sleep-options" id="sleepOptions"></div>
-  </div>
-</div>
-
-<!-- Background music -->
-<div class="overlay" id="bgMusicOverlay" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bgMusicTitle" tabindex="-1">
-    <div class="modal-head"><h2 id="bgMusicTitle">Taustamusiikki</h2><button class="icon-btn" data-close aria-label="Sulje"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <p class="hint">Valitse taustalla jatkuvasti silmukassa soiva ääniraita. Se soi myös äänisadun aikana.</p>
-    <div class="field">
-      <label for="bgVolumeSlider">Äänenvoimakkuus</label>
-      <input type="range" id="bgVolumeSlider" min="0" max="100" value="40" style="width:100%;">
-    </div>
-    <div id="bgTrackList" class="tracks"></div>
-    <button class="btn-secondary" id="bgUploadBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Lisää ääniraita</button>
-    <input type="file" id="bgFileInput" accept="audio/*" hidden>
-    <div class="progress-note" id="bgUploadProgress" role="status" hidden></div>
   </div>
 </div>
 
@@ -846,7 +1012,7 @@ import {
   getFirestore, collection, doc, getDoc, setDoc, deleteDoc, getDocs, query, orderBy
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
-  getStorage, ref, uploadBytes, uploadBytesResumable, getDownloadURL, deleteObject, listAll
+  getStorage, ref, uploadBytes, uploadBytesResumable, getDownloadURL, deleteObject, listAll, getMetadata, updateMetadata
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js";
 
 (async function(){
@@ -870,7 +1036,6 @@ import {
   const EL_BASE = "https://api.elevenlabs.io/v1";
   const SETTINGS_KEY = "satukirjasto-settings";
   const THEME_KEY = "satukirjasto-theme";
-  const BGMUSIC_KEY = "satukirjasto-bgmusic";
 
   let isAdmin = false;
   let canEdit = false;
@@ -916,6 +1081,7 @@ import {
     if (layers.some((l) => l.el === el)) return;
     const layer = { el, onClose, opener: document.activeElement };
     layers.push(layer);
+    if (el.classList.contains("overlay")) el.style.zIndex = 50 + layers.length;      // the newest dialog is on top
     el.hidden = false;
     el.scrollTop = 0;
     syncLayers();
@@ -954,7 +1120,7 @@ import {
   document.addEventListener("click", (e) => {
     const closer = e.target.closest("[data-close]");
     if (closer) closeLayer(closer.closest(".layer, .overlay"));
-    else if (e.target.classList.contains("overlay") && e.target.id !== "addOverlay" && layers.length) closeLayer(e.target);
+    else if (e.target.classList.contains("overlay") && !["addOverlay", "soundForm"].includes(e.target.id) && layers.length) closeLayer(e.target);
   });
 
   // ---------- Tabs ----------
@@ -969,6 +1135,7 @@ import {
     if (name === "home") renderHome();
     if (name === "search") renderSearch();
     if (name === "shelf") renderOwnShelf();
+    if (name === "adults") renderKeep();
     window.scrollTo(0, tabScroll[name] || 0);
   }
   function goTab(name){
@@ -988,8 +1155,9 @@ import {
   // ---------- Auth ----------
   function showAuthGate(){
     closePlayer();
+    if (bg.on || bg.bar){ bg.bar = false; pauseSound(); }
     dropLayers(0);
-    currentStories = draftStories = [];
+    allStories = currentStories = draftStories = [];
     libraryState = "loading";
     if (currentTab !== "home") showTab("home");
     $("authGate").dataset.state = "signin";
@@ -1013,7 +1181,8 @@ import {
     $("settingsBtn").style.display = isAdmin ? "" : "none";
     $("addStoryBtn").style.display = canEdit ? "" : "none";
     $("editHint").style.display = canEdit ? "" : "none";
-    $("signedInAs").textContent = currentUser ? currentUser.displayName || currentUser.email || "" : "";
+    const who = currentUser || store.get("access", null) || {};
+    $("signedInAs").textContent = who.displayName || who.email || "";
   }
 
   async function ensureUserDoc(user){
@@ -1038,43 +1207,72 @@ import {
   $("signOutBtn").addEventListener("click", doSignOut);
   $("signOutBtnPending").addEventListener("click", doSignOut);
 
+  // Who used the library last on this device. Without a network the app opens for them with the downloaded stories.
+  let signInKnown = false;
+  const rememberAccess = (user) => store.set("access", user && { uid: user.uid, displayName: user.displayName || "", email: user.email || "", admin: isAdmin });
+  async function openLibrary(user){
+    canEdit = true;
+    rememberAccess(user);
+    applyRoleUI();
+    showApp();
+    await refreshLibrary();
+  }
   onAuthStateChanged(auth, async (user) => {
+    signInKnown = true;
+    currentUser = user;
     if (!user){
       isAdmin = false;
       canEdit = false;
-      currentUser = null;
+      rememberAccess(null);
       showAuthGate();
       return;
     }
-    currentUser = user;
     isAdmin = user.uid === ADMIN_UID;
     if (isAdmin){
-      canEdit = true;
-      applyRoleUI();
-      showApp();
-      await refreshLibrary();
+      await openLibrary(user);
+      return;
+    }
+    const known = (store.get("access", null) || {}).uid === user.uid;      // has had access before
+    if (known && !navigator.onLine){
+      await openLibrary(user);
       return;
     }
     try {
       const data = await ensureUserDoc(user);
       canEdit = !!data.access;
       if (data.access){
-        applyRoleUI();
-        showApp();
-        await refreshLibrary();
+        await openLibrary(user);
       } else {
+        rememberAccess(null);
         showPendingGate();
       }
     } catch (err){
+      if (known && err.code !== "permission-denied"){
+        await openLibrary(user);
+        return;
+      }
       showToast("Virhe kirjautumisen tarkistuksessa: " + err.message, true);
       showPendingGate();
     }
   });
+  // The sign-in service does not answer on a bad connection: do not keep a child waiting
+  setTimeout(async () => {
+    const last = store.get("access", null);
+    if (signInKnown || !last) return;
+    isAdmin = !!last.admin;
+    canEdit = true;
+    applyRoleUI();
+    showApp();
+    await keptReady;
+    if (kept.size || !navigator.onLine) await showStored(); else showList(await storedLibrary() || [], false);
+  }, navigator.onLine ? 5000 : 2500);
+
 
   // ---------- Firestore + Storage story storage ----------
   async function getAllStoriesFromDb(){
     const q = query(collection(db, "stories"), orderBy("createdAt", "desc"));
     const snap = await getDocs(q);
+    if (snap.metadata.fromCache) throw new Error("Palvelimeen ei saatu yhteyttä.");      // the answer did not come from the server
     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   }
   async function saveStoryDoc(id, data){
@@ -1114,34 +1312,6 @@ import {
     } catch (e){ /* no images, ignore */ }
   }
 
-  // ---------- Background music storage ----------
-  async function listBgTracks(){
-    try {
-      const folderRef = ref(storage, "bgmusic");
-      const list = await listAll(folderRef);
-      return await Promise.all(list.items.map(async item => ({
-        name: item.name,
-        path: item.fullPath,
-        url: await getDownloadURL(item)
-      })));
-    } catch (e){
-      return [];
-    }
-  }
-  function uploadBgTrack(file, onProgress){
-    const safeName = Date.now().toString(36) + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const trackRef = ref(storage, `bgmusic/${safeName}`);
-    return new Promise((resolve, reject) => {
-      const task = uploadBytesResumable(trackRef, file, { contentType: file.type || "audio/mpeg" });
-      task.on("state_changed", (snap) => {
-        if (onProgress && snap.totalBytes) onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100));
-      }, reject, () => resolve());
-    });
-  }
-  async function deleteBgTrack(path){
-    await deleteObject(ref(storage, path));
-  }
-
   // ---------- Settings ----------
   function getSettings(){
     try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); }
@@ -1150,14 +1320,6 @@ import {
   function saveSettingsToStorage(s){
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
   }
-  function getBgMusicSettings(){
-    try { return JSON.parse(localStorage.getItem(BGMUSIC_KEY) || "{}"); }
-    catch { return {}; }
-  }
-  function saveBgMusicSettings(s){
-    localStorage.setItem(BGMUSIC_KEY, JSON.stringify(s));
-  }
-
   // ---------- ElevenLabs API ----------
   async function elErrorMessage(res){
     try {
@@ -1239,11 +1401,11 @@ import {
   const escapeAttr = (str) => escapeHtml(String(str)).replace(/"/g, "&quot;");
   const IMG_MD_RE = /!\[\]\((data:image\/[^)]+|https?:\/\/[^)]+)\)/;
   // A picture gets a line of its own even when it was inserted in the middle of a paragraph
-  function formatStoryText(text){
+  function formatStoryText(text, address){
     const spaced = text.replace(new RegExp(IMG_MD_RE.source, "g"), "\n\n$&\n\n");
     return spaced.split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => {
       const m = p.match(IMG_MD_RE);
-      if (m && p === m[0]) return `<img class="story-img" src="${escapeAttr(m[1])}" alt="">`;
+      if (m && p === m[0]) return `<img class="story-img" src="${escapeAttr(address(m[1]))}" alt="">`;
       return `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`;
     }).join("");
   }
@@ -1300,6 +1462,7 @@ import {
     document.getElementById("saveTextBtn").textContent = isEdit ? "Tallenna muutokset" : "Tallenna satu";
   }
   function openEditView(story){
+    if (needsNet()) return;
     editingId = story.id;
     pendingImages = {};
     setAddModalMode(true);
@@ -1774,12 +1937,12 @@ import {
   let libraryState = "loading", libraryError = "";  // loading | ready | error
   let currentPlayingId = null;
   let voicesCache = [];
-  const storyById = (id) => currentStories.find((s) => s.id === id) || draftStories.find((s) => s.id === id);
+  const storyById = (id) => allStories.find((s) => s.id === id);
 
   // What the views need to know about a story, worked out once
   const infoCache = new Map();
   function storyInfo(story){
-    const text = story.text || "", stamp = [story.updatedAt, story.title, text.length, story.type].join("|");
+    const text = story.text || "", stamp = [story.updatedAt, story.title, text.length, story.type, kept.has(story.id)].join("|");
     let info = infoCache.get(story.id);
     if (!info || info.stamp !== stamp){
       const plain = stripImagesForSnippet(text), picture = text.match(IMG_MD_RE);
@@ -1815,7 +1978,7 @@ import {
       const edge = "M0 24C46 2 84 32 128 18S182 5 200 14V94H0Z";
       info.cover = {
         photo: true, base: pal.s[0], ink: pal.t, fit: fit.size,
-        html: `<img src="${escapeAttr(info.photo)}" alt="" decoding="async"><svg class="cover-hill" viewBox="0 0 200 94" preserveAspectRatio="none" aria-hidden="true"><path d="${edge}" fill="#0b1030" opacity=".18" transform="translate(0 -5)"/><path d="${edge}" fill="${pal.s[0]}"/></svg>${title}`
+        html: `<img src="${escapeAttr(mediaFor(story, info.photo))}" alt="" decoding="async"><svg class="cover-hill" viewBox="0 0 200 94" preserveAspectRatio="none" aria-hidden="true"><path d="${edge}" fill="#0b1030" opacity=".18" transform="translate(0 -5)"/><path d="${edge}" fill="${pal.s[0]}"/></svg>${title}`
       };
     } else {
       const fit = fitTitle(story.title, 46), drawn = drawCover(story, fit);
@@ -1862,8 +2025,8 @@ import {
     return typeFace(story) + (p ? `${minutesLeft(p)} min jäljellä` : `${minutesOf(story)} min`) + (story.audioUrl ? icon("headphones") : "") + (favorites.includes(story.id) ? icon("heart", "i-solid i-heart") : "");
   }
   function bookHtml(story){
-    const label = `${story.title}. ${TYPES[typeOf(story)].one}, ${minutesOf(story)} min${story.audioUrl ? ", voi kuunnella" : ""}.`;
-    return `<button class="book" data-action="open" data-id="${escapeAttr(story.id)}" aria-label="${escapeAttr(label)}"><span class="volume">${coverTag(story)}</span><span class="book-tag">${bookTag(story)}</span></button>`;
+    const label = `${story.title}. ${TYPES[typeOf(story)].one}, ${minutesOf(story)} min${story.audioUrl ? ", voi kuunnella" : ""}${kept.has(story.id) ? ", ladattu" : ""}.`;
+    return `<button class="book" data-action="open" data-id="${escapeAttr(story.id)}" aria-label="${escapeAttr(label)}"><span class="volume">${coverTag(story)}${keptMark(story)}</span><span class="book-tag">${bookTag(story)}</span></button>`;
   }
   function refreshTags(id){
     const story = storyById(id);
@@ -1895,23 +2058,48 @@ import {
       .forEach(({ t, items }) => some(`${t.label} ja kaverit`, items, t.id, 2));
     return shelves;
   }
+  // Sounds come right after the bedtime stories in the evening, and after both kinds of stories during the day
+  function shelvesHtml(heroId){
+    const shelves = buildShelves(heroId), first = shelves.findIndex((s) => s.type), html = shelves.map(shelfHtml);
+    html.splice(first < 0 ? html.length : first + (isEvening() ? 1 : 2), 0, soundShelfHtml());
+    return html.join("");
+  }
 
   // ---------- Home ----------
   // Titles are fitted on the covers by measuring them, so the lettering has to be loaded first
   const letteringReady = document.fonts ? Promise.race([document.fonts.load("400 20px 'Londrina Solid'").catch(() => {}), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+  const isLost = (err) => err && err.code === "permission-denied";      // a real error, not a missing network
   async function refreshLibrary(){
-    try {
-      const all = await getAllStoriesFromDb();
-      await letteringReady;
-      currentStories = all.filter((s) => !isDraft(s));
-      draftStories = all.filter(isDraft);
-      libraryState = "ready";
-    } catch (err){
-      currentStories = draftStories = [];
-      libraryState = "error";
-      libraryError = err.message;
+    await Promise.all([keptReady, letteringReady]);
+    if (libraryState === "loading"){                // what was here last time is shown at once
+      const stored = await storedLibrary();
+      if (stored && libraryState === "loading") showList(stored, offline);
     }
+    if (!navigator.onLine){ await showStored(); return; }
+    try {
+      const list = await getAllStoriesFromDb();
+      showList(list, false);
+      storeLibrary(list);
+      keepUpToDate();
+      loadOwnSounds();
+    } catch (err){
+      libraryError = err.message;
+      if (isLost(err)){ allStories = currentStories = draftStories = []; libraryState = "error"; renderLibrary(); } else await showStored();
+    }
+  }
+  function showList(list, noNet){
+    const same = libraryState === "ready" && offline === noNet && JSON.stringify(list) === JSON.stringify(allStories);
+    offline = noNet;
+    if (same) return;
+    allStories = list;
+    sortOut();
+    libraryState = "ready";
     renderLibrary();
+  }
+  // No answer from the library: the stories that are on this device
+  async function showStored(){
+    await Promise.all([keptReady, letteringReady]);
+    showList(allStories.length ? allStories : await storedLibrary() || [], true);
   }
 
   function renderLibrary(){
@@ -1920,6 +2108,8 @@ import {
     if (currentTab === "search") renderSearch();
     if (currentTab === "shelf") renderOwnShelf();
     renderDrafts();
+    renderKeep();
+    showOffline();
   }
 
   // Stories that are still waiting for their text. Children do not see these.
@@ -1946,7 +2136,7 @@ import {
   function renderHome(){
     const empty = $("emptyState"), lib = $("library"), book = $("heroBook");
     const hero = currentStories.length ? pickHero() : null;
-    const key = [libraryState, canEdit, isEvening(), hero && hero.story.id + hero.label, unfinishedStories().map((s) => s.id).join()].join("|");
+    const key = [libraryState, canEdit, isEvening(), hero && hero.story.id + hero.label, unfinishedStories().map((s) => s.id).join(), offline, ownSounds.map((s) => s.id + s.name + s.art).join()].join("|");
     if (key === homeKey) return;
     homeKey = key;
 
@@ -1957,8 +2147,10 @@ import {
     $("heroLabel").textContent = hero ? hero.label : "";
     if (!hero){
       const blank = `<span class="book"><span class="volume"><span class="cover"></span></span><span class="book-tag"></span></span>`;
-      lib.innerHTML = libraryState === "loading" ? `<section class="shelf waiting" aria-label="Haetaan satuja"><div class="shelf-row"><div class="shelf-board">${blank.repeat(4)}</div></div></section>` : "";
-      empty.innerHTML = libraryState === "error"
+      lib.innerHTML = libraryState === "loading" ? `<section class="shelf waiting" aria-label="Haetaan satuja"><div class="shelf-row"><div class="shelf-board">${blank.repeat(4)}</div></div></section>` : libraryState === "ready" ? soundShelfHtml() : "";
+      empty.innerHTML = offline && libraryState === "ready"
+        ? `<svg class="friends small" viewBox="-70 -124 140 128" aria-hidden="true">${ART.bear()}</svg><h3>Ei nettiä</h3><p>Yhtään satua ei ole vielä ladattu tähän laitteeseen. Kun netti toimii, avaa satu ja paina ”Lataa tähän laitteeseen”.</p><button class="btn-primary" data-action="reload">Yritä uudelleen</button>`
+        : libraryState === "error"
         ? `<h3>Satuja ei saatu haettua</h3><p>Tarkista nettiyhteys ja yritä uudelleen.</p><button class="btn-primary" data-action="reload">Yritä uudelleen</button><p class="fine">${escapeHtml(libraryError)}</p>`
         : `<svg class="friends" viewBox="0 0 330 150" aria-hidden="true">${friendsSvg()}</svg><h3>Ei vielä satuja</h3>` + (canEdit
           ? `<p>Liitä ensimmäinen tarinasi. Voit lukea sen heti ja lisätä äänikirjan myöhemmin, jos haluat.</p><button class="btn-primary" data-action="add">Lisää satu</button>`
@@ -1977,7 +2169,7 @@ import {
       $("heroNote").textContent = `${minutesLeft(positions[s.id])} min jäljellä`;
       $("heroNote").hidden = false;
     }
-    lib.innerHTML = buildShelves(s.id).map(shelfHtml).join("") +
+    lib.innerHTML = shelvesHtml(s.id) +
       (currentStories.length > SHELF_MAX ? `<div class="all-stories"><button class="btn-secondary" data-action="show-all" data-show="all">Näytä kaikki ${currentStories.length} satua</button></div>` : "");
     watchCovers(lib);
   }
@@ -2054,9 +2246,10 @@ import {
 
   // ---------- Own shelf ----------
   function renderOwnShelf(){
-    const liked = favorites.map(storyById).filter(Boolean), going = unfinishedStories(), box = $("ownShelf");
+    const liked = favorites.map(storyById).filter((s) => currentStories.includes(s)), going = unfinishedStories(), box = $("ownShelf");
+    const local = offline ? [] : currentStories.filter((s) => kept.has(s.id));
     const group = (title, items) => items.length ? `<h2 class="topics-title">${title}</h2><div class="grid">${items.map(bookHtml).join("")}</div>` : "";
-    box.innerHTML = group("Suosikit", liked) + group("Jäi kesken", going) || `<div class="empty-state" style="padding-top:56px"><svg class="friends" viewBox="-70 -124 140 128" aria-hidden="true">${ART.bear()}</svg><h3>Hylly on vielä tyhjä</h3><p>Avaa satu ja paina sydäntä, niin satu löytyy täältä.</p><button class="btn-primary" data-action="show-all" data-show="all">Etsi satuja</button></div>`;
+    box.innerHTML = group("Suosikit", liked) + group("Jäi kesken", going) + group("Ladatut", local) || `<div class="empty-state" style="padding-top:56px"><svg class="friends" viewBox="-70 -124 140 128" aria-hidden="true">${ART.bear()}</svg><h3>Hylly on vielä tyhjä</h3><p>Avaa satu ja paina sydäntä, niin satu löytyy täältä.</p><button class="btn-primary" data-action="show-all" data-show="all">Etsi satuja</button></div>`;
     watchCovers(box);
   }
   function toggleFavorite(id){
@@ -2084,7 +2277,7 @@ import {
     const info = storyInfo(story);
     box.classList.toggle("photo", !!info.photo);
     if (info.photo){
-      box.innerHTML = `<img src="${escapeAttr(info.photo)}" alt=""${info.ratio ? ` style="aspect-ratio:${info.ratio.toFixed(3)}"` : ""}>`;
+      box.innerHTML = `<img src="${escapeAttr(mediaFor(story, info.photo))}" alt=""${info.ratio ? ` style="aspect-ratio:${info.ratio.toFixed(3)}"` : ""}>`;
       box.firstChild.addEventListener("error", () => { info.photo = info.cover = null; showPicture(box, story); }, { once:true });
     } else {
       const drawn = drawCover(story, { size: 42, lines: 1 });
@@ -2115,6 +2308,7 @@ import {
       <div class="story-actions">${s.audioUrl
         ? `<button class="btn-primary" data-action="play" data-id="${id}">${icon("play")}Kuuntele</button><button class="btn-secondary" data-action="read" data-id="${id}">${icon("book")}Lue</button>`
         : `<button class="btn-primary" data-action="read" data-id="${id}">${icon("book")}Lue satu</button>`}</div>
+      <div class="keep-row" id="keepRow">${keepRowHtml(s)}</div>
       <p class="story-teaser">${escapeHtml(teaser)}</p>
       ${canEdit ? `<div class="grown-ups"><h3>Aikuisille</h3>
         ${typeChoice(type, `data-action="set-type" data-id="${id}"`)}
@@ -2126,7 +2320,7 @@ import {
   const typeChoice = (type, attrs) => `<div class="type-choice" role="group" aria-label="Sadun tyyppi">${Object.keys(TYPES).map((t) => `<button type="button" ${attrs} data-type="${t}" aria-pressed="${t === type}">${face(t)}${TYPES[t].one}</button>`).join("")}</div>`;
   async function setType(id, type){
     const story = storyById(id);
-    if (!story || story.type === type) return;
+    if (!story || story.type === type || needsNet()) return;
     try {
       await setDoc(doc(db, "stories", id), { type }, { merge: true });      // touches nothing else in the story
       await refreshLibrary();
@@ -2140,7 +2334,7 @@ import {
   const typeField = (type) => type ? { type } : {};       // stored only once someone has chosen it
   async function generateAudioForStory(id, btnEl){
     const story = storyById(id);
-    if (!story) return;
+    if (!story || needsNet()) return;
     const settings = getSettings();
     if (!settings.apiKey || !settings.voiceId){
       showToast("Lisää ensin API-avain ja valitse ääni", true);
@@ -2176,8 +2370,15 @@ import {
     else if (action === "favorite" && story) toggleFavorite(id);
     else if (action === "narrate") await generateAudioForStory(id, btn);
     else if (action === "edit" && story) openEditView(story);
+    else if (action === "keep"){ if (!needsNet()) queueStories([id]); }
+    else if (action === "cancel-keep"){ job.queue = job.queue.filter((q) => q !== id); if (job.id === id) job.cancel = true; renderKeep(); }
+    else if (action === "drop"){ if (keepAll()) store.set("keep-all", false); await dropStories([id]); }
+    else if (action === "sounds") openSounds();
+    else if (action === "sound") pressSound(id);
+    else if (action === "add-sound") pickSoundFile();
+    else if (action === "edit-sound") editSound(id);
     else if (action === "delete" && story){
-      if (confirm("Poistetaanko tämä satu pysyvästi?")){
+      if (!needsNet() && confirm("Poistetaanko tämä satu pysyvästi?")){
         await deleteStoryDoc(id);
         if (currentPlayingId === id) closePlayer();
         closeLayer($("storyPage"));
@@ -2221,7 +2422,7 @@ import {
       savePosition();
       currentPlayingId = id;
       resumeAt = positions[id] ? positions[id].t : 0;
-      audioEl.src = story.audioUrl;
+      audioEl.src = mediaFor(story, story.audioUrl);
       audioEl.defaultPlaybackRate = audioEl.playbackRate = playbackRate;
       $("playerTitle").textContent = story.title;
       $("playerPageTitle").textContent = story.title;
@@ -2229,25 +2430,27 @@ import {
       showCover($("playerCover"), story);
       showProgress(resumeAt && positions[id].d ? resumeAt / positions[id].d : 0, resumeAt, durations[id] || 0);
       syncHearts();
-      announceToPhone(story);
     }
     $("player").hidden = false;
-    $("app").classList.add("has-player");
+    renderSounds();
+    announceToPhone();
     audioEl.play().catch(() => {});
+    if (soundPrefs.withStory && !bg.on) startSound(soundNow());
     if (!stayHere) openPlayerPage();
   }
 
   function closePlayer(){
     if (!currentPlayingId) return;
     savePosition();
-    setSleep(null);
+    if (!bg.on || (sleep && sleep.atEnd)) setSleep(null);
     const id = currentPlayingId;
     currentPlayingId = null;
     audioEl.pause();
     audioEl.removeAttribute("src");
     audioEl.load();
     $("player").hidden = true;
-    $("app").classList.remove("has-player");
+    renderSounds();
+    announceToPhone();
     closeLayer($("playerPage"));
     refreshTags(id);
     if (currentTab === "home") renderHome();
@@ -2286,6 +2489,7 @@ import {
       $(id).setAttribute("aria-label", playing ? "Tauko" : "Toista");
     }
     syncReadListen();
+    announceToPhone();
   }
   audioEl.addEventListener("play", showPlayState);
   audioEl.addEventListener("seeked", savePosition);
@@ -2308,6 +2512,7 @@ import {
     showPlayState();
     refreshTags(currentPlayingId);
     if (sleep && sleep.atEnd) finishSleep();
+    else if (bg.on && !soundPrefs.after) fadeSound(6);
   });
   audioEl.addEventListener("error", () => {
     if (currentPlayingId && audioEl.getAttribute("src")) showToast("Äänen lataus ei onnistunut. Tarkista nettiyhteys.", true);
@@ -2369,15 +2574,25 @@ import {
   });
   showRate();
 
-  // Lock screen and headphone buttons
-  function announceToPhone(story){
+  // Lock screen and headphone buttons work for the story and the background sound together
+  function announceToPhone(){
     if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: story.title, artist: "Satukirjasto", artwork: [{ src: storyInfo(story).photo || new URL("icon-512.png", location.href).href }] });
+    const story = currentPlayingId && storyById(currentPlayingId), about = story || bg.sound;
+    if (!about) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: story ? story.title : bg.sound.name, artist: story ? "Satukirjasto" : "Satukirjasto, taustaääni", artwork: [{ src: story && storyInfo(story).photo || new URL("icon-512.png", location.href).href }] });
+    navigator.mediaSession.playbackState = bg.on || (story && !audioEl.paused) ? "playing" : "paused";
   }
   if ("mediaSession" in navigator){
     const on = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch { /* not supported */ } };
-    on("play", togglePlay);
-    on("pause", togglePlay);
+    on("play", () => {
+      if (currentPlayingId && audioEl.paused) togglePlay();
+      if (!bg.on && bg.sound && (bg.held || !currentPlayingId)) startSound(bg.sound);
+    });
+    on("pause", () => {
+      cancelFade();
+      audioEl.pause();
+      if (bg.on){ pauseSound(); bg.held = true; }
+    });
     on("seekbackward", () => skip(-15));
     on("seekforward", () => skip(15));
   }
@@ -2385,7 +2600,7 @@ import {
   // ---------- Sleep timer ----------
   let sleep = null;                                 // { at: timestamp } or { atEnd: true }
   let sleepTicker = null, fade = null;
-  const SLEEP_CHOICES = [5, 10, 20, 30];
+  const SLEEP_CHOICES = [5, 10, 20, 30, 45, 60];
   function setSleep(choice){
     clearInterval(sleepTicker);
     sleep = choice === null ? null : choice === "end" ? { atEnd: true, choice } : { at: Date.now() + choice * 60000, choice };
@@ -2393,38 +2608,43 @@ import {
     showSleep();
   }
   function showSleep(){
+    const left = sleep && sleep.at ? `${Math.max(1, Math.ceil((sleep.at - Date.now()) / 60000))} min` : "";
     $("sleepBtn").classList.toggle("on", !!sleep);
-    $("sleepLabel").textContent = !sleep ? "Uniajastin" : sleep.atEnd ? "Sadun loppuun" : `${Math.max(1, Math.ceil((sleep.at - Date.now()) / 60000))} min`;
+    $("sleepLabel").textContent = !sleep ? "Uniajastin" : left || "Sadun loppuun";
+    $("soundSleepLabel").textContent = !sleep ? "Ei päällä" : left || "Sadun loppuun";
+    $("soundBarNote").textContent = !bg.on ? "Tauolla" : left ? `Sammuu ${left} päästä` : "Taustaääni";
   }
   function checkSleep(){
     if (!sleep || !sleep.at) return;
     if (Date.now() >= sleep.at) finishSleep(); else showSleep();
   }
-  // Story and music grow quiet over a few seconds
+  // Story and sound grow quiet slowly, so that nobody wakes up
   function finishSleep(){
     setSleep(null);
-    const bg = $("bgAudioEl"), from = [audioEl.volume, bg.volume];
-    let step = 0;
     cancelFade();
-    fade = { from, timer: setInterval(() => {
-      step++;
-      audioEl.volume = from[0] * Math.max(0, 1 - step / 40);
-      bg.volume = from[1] * Math.max(0, 1 - step / 40);
-      if (step >= 40){ audioEl.pause(); bg.pause(); cancelFade(); }
-    }, 200) };
+    stopGlides();
+    const from = audioEl.volume;
+    fade = { from, stop: glide(15, (p) => {
+      audioEl.volume = from * (1 - p);
+      bg.level = 1 - p;
+      setLevels();
+    }, () => { audioEl.pause(); if (bg.on) pauseSound(); cancelFade(); }) };
   }
   function cancelFade(){
     if (!fade) return;
-    clearInterval(fade.timer);
-    [audioEl.volume, $("bgAudioEl").volume] = fade.from;
+    fade.stop();
+    audioEl.volume = fade.from;
     fade = null;
+    bg.level = 1;
+    setLevels();
   }
-  $("sleepBtn").addEventListener("click", () => {
+  function openSleep(){
     const now = sleep && sleep.choice;
     const option = (value, label, cls) => `<button${cls ? ` class="${cls}"` : ""} data-sleep="${value}" aria-pressed="${String(now) === String(value)}">${label}</button>`;
-    $("sleepOptions").innerHTML = SLEEP_CHOICES.map((m) => option(m, `${m} min`)).join("") + option("end", "Kun satu loppuu", "full") + (sleep ? option("off", "Poista ajastin", "full") : "");
+    $("sleepOptions").innerHTML = SLEEP_CHOICES.map((m) => option(m, `${m} min`)).join("") + (currentPlayingId ? option("end", "Kun satu loppuu", "full") : "") + (sleep ? option("off", "Poista ajastin", "full") : "");
     openLayer($("sleepOverlay"));
-  });
+  }
+  $("sleepBtn").addEventListener("click", openSleep);
   $("sleepOptions").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-sleep]");
     if (!btn) return;
@@ -2439,7 +2659,7 @@ import {
     readStoryId = story.id;
     const info = storyInfo(story);
     setHeading($("readTitle"), story.title);
-    $("readBody").innerHTML = formatStoryText(story.text || "");
+    $("readBody").innerHTML = formatStoryText(story.text || "", (url) => mediaFor(story, url));
     const last = $("readBody").querySelector("p:last-of-type");
     if (last && /^sen pituinen se[.!]?$/i.test(last.textContent.trim())) last.classList.add("the-end");
     // A picture at the very beginning opens the story, above the name. Others stay where they are in the text.
@@ -2476,136 +2696,657 @@ import {
     if (currentPlayingId === readStoryId) togglePlay(); else playStory(readStoryId, true);
   });
 
-  // ---------- Background music ----------
-  const bgAudioEl = document.getElementById("bgAudioEl");
-  const bgMusicBtn = document.getElementById("bgMusicBtn");
-  const bgMusicOverlay = document.getElementById("bgMusicOverlay");
-  let bgTracksCache = [];
+  // ---------- Stories kept on this device ----------
+  // Downloaded files live in the browser's own store on this device. An address that ends in "ladattu=1" is
+  // looked up there by sw.js, so covers, pictures and audio work without a network.
+  const STORY_STORE = "satukirjasto-ladatut", SOUND_STORE = "satukirjasto-aanet";
+  const canKeep = "caches" in window && "serviceWorker" in navigator;
+  const localUrl = (url) => url + (url.includes("?") ? "&" : "?") + "ladattu=1";
+  const noteUrl = (name) => new URL("ladatut/" + encodeURIComponent(name) + ".json", location.href).href;
+  const kept = new Map();                           // story id -> { id, stamp, files, bytes }
+  const keptSounds = new Set();                     // addresses of the sounds that are on this device
+  const keepAll = () => store.get("keep-all", false);
 
-  // "mfx1a2b3-sade_ja_tuuli.mp3" is shown as "sade ja tuuli"
-  const trackTitle = (name) => name.replace(/^[a-z0-9]{7,9}-/, "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/_+/g, " ").trim() || name;
-
-  function renderBgTrackList(){
-    const wrap = document.getElementById("bgTrackList");
-    const s = getBgMusicSettings();
-    const isPlaying = !bgAudioEl.paused && !!bgAudioEl.src;
-    let rows = `
-      <div class="track${s.path ? "" : " on"}">
-        <span class="track-name">Ei taustamusiikkia</span>
-        <button class="icon-btn" data-action="bg-off" aria-label="Sammuta taustamusiikki">${icon(s.path ? "stop" : "check")}</button>
-      </div>
-    `;
-    rows += bgTracksCache.map(t => {
-      const active = s.path === t.path;
-      return `
-        <div class="track${active ? " on" : ""}">
-          <span class="track-name">${escapeHtml(trackTitle(t.name))}</span>
-          <button class="play-btn" data-action="bg-select" data-path="${escapeAttr(t.path)}" aria-label="${active && isPlaying ? "Tauko" : "Soita"}">${icon(active && isPlaying ? "pause" : "play")}</button>
-          ${isAdmin ? `<button class="icon-btn danger" data-action="bg-delete" data-path="${escapeAttr(t.path)}" aria-label="Poista">${icon("trash")}</button>` : ""}
-        </div>
-      `;
-    }).join("");
-    wrap.innerHTML = rows;
-  }
-
-  function applyBgMusicSelection(track){
-    const s = getBgMusicSettings();
-    if (!track){
-      bgAudioEl.pause();
-      bgAudioEl.removeAttribute("src");
-      saveBgMusicSettings({ ...s, path: null, url: null, name: null });
-      renderBgTrackList();
-      return;
-    }
-    bgAudioEl.src = track.url;
-    bgAudioEl.volume = (s.volume != null ? s.volume : 40) / 100;
-    bgAudioEl.play().catch(() => {});
-    saveBgMusicSettings({ ...s, path: track.path, url: track.url, name: track.name });
-    renderBgTrackList();
-  }
-
-  bgAudioEl.addEventListener("play", () => { bgMusicBtn.classList.add("active"); document.getElementById("playerMusicBtn").classList.add("on"); renderBgTrackList(); });
-  bgAudioEl.addEventListener("pause", () => { bgMusicBtn.classList.remove("active"); document.getElementById("playerMusicBtn").classList.remove("on"); renderBgTrackList(); });
-
-  document.getElementById("bgTrackList").addEventListener("click", async (e) => {
-    const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    if (btn.dataset.action === "bg-off"){
-      applyBgMusicSelection(null);
-    } else if (btn.dataset.action === "bg-select"){
-      const path = btn.dataset.path;
-      const s = getBgMusicSettings();
-      if (s.path === path && bgAudioEl.src){
-        if (bgAudioEl.paused) bgAudioEl.play().catch(() => {});
-        else bgAudioEl.pause();
-        return;
+  async function saveNote(name, data){ await (await caches.open(STORY_STORE)).put(noteUrl(name), new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } })); }
+  async function readKept(){
+    if (!canKeep) return;
+    try {
+      const cache = await caches.open(STORY_STORE);
+      for (const req of await cache.keys()){
+        if (!/\/ladatut\/[^/]+\.json$/.test(req.url) || req.url === noteUrl("kirjasto")) continue;
+        const note = await (await cache.match(req)).json();
+        kept.set(note.id, note);
       }
-      const track = bgTracksCache.find(t => t.path === path);
-      if (track) applyBgMusicSelection(track);
-    } else if (btn.dataset.action === "bg-delete"){
-      const path = btn.dataset.path;
-      if (confirm("Poistetaanko tämä ääniraita pysyvästi?")){
-        const s = getBgMusicSettings();
-        if (s.path === path) applyBgMusicSelection(null);
-        try {
-          await deleteBgTrack(path);
-          bgTracksCache = await listBgTracks();
-          renderBgTrackList();
-        } catch (err){
-          showToast("Virhe poistossa: " + err.message, true);
+      for (const req of await (await caches.open(SOUND_STORE)).keys()) keptSounds.add(req.url);
+    } catch { /* no store on this device: everything comes from the network */ }
+  }
+  const keptReady = readKept();
+
+  // The texts of the whole library are kept too: the app opens with them at once and then asks for news
+  const storeLibrary = (list) => { if (canKeep) saveNote("kirjasto", { list, at: Date.now() }).catch(() => {}); };
+  async function storedLibrary(){
+    try { const res = await (await caches.open(STORY_STORE)).match(noteUrl("kirjasto")); return res ? (await res.json()).list : null; } catch { return null; }
+  }
+
+  const filesOf = (story) => [...new Set([story.audioUrl, ...[...(story.text || "").matchAll(new RegExp(IMG_MD_RE.source, "g"))].map((m) => m[1])].filter((u) => /^https?:/.test(u || "")))];
+  const stampOf = (story) => [story.updatedAt || story.createdAt, ...filesOf(story)].join("|");
+  // The address of a story's picture or audio: the copy on this device when there is one
+  function mediaFor(story, url){
+    const note = kept.get(story.id);
+    return note && note.files.includes(url) ? localUrl(url) : url;
+  }
+
+  // The file storage may refuse to let a page read its files. A file can still be stored then, and shown and played, only its contents stay hidden.
+  let readable = null;                              // null until it has been tried
+  async function fetchFile(url){
+    if (readable !== false){
+      try {
+        const res = await fetch(url, { mode: "cors", credentials: "omit", cache: "reload" });
+        if (!res.ok) throw Object.assign(new Error(`tiedostoa ei löytynyt (${res.status})`), { status: res.status });
+        readable = true;
+        return res;
+      } catch (err){
+        if (err.status || readable) throw err;
+      }
+    }
+    const res = await fetch(url, { mode: "no-cors", credentials: "omit" });
+    readable = false;
+    return res;
+  }
+  // A file whose contents are hidden is opened once from the store, to be sure that it works
+  function checkFile(url, isAudio){
+    if (!navigator.serviceWorker.controller) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const el = isAudio ? new Audio() : new Image();
+      const end = (fn, value) => { clearTimeout(timer); if (isAudio){ el.removeAttribute("src"); el.load(); } fn(value); };
+      const timer = setTimeout(() => end(reject, new Error("tiedosto ei auennut")), 20000);
+      el.addEventListener(isAudio ? "loadedmetadata" : "load", () => end(resolve), { once: true });
+      el.addEventListener("error", () => end(reject, Object.assign(new Error("tämä selain ei voi tallentaa sadun ääntä"), { broken: true })), { once: true });
+      el.src = localUrl(url);
+    });
+  }
+  // Asks the storage about a file. It keeps trying for minutes on a bad connection, so the wait is cut short.
+  const aboutFile = (url) => Promise.race([getMetadata(ref(storage, url)).catch((err) => ({ size: 0, lost: err.code === "storage/object-not-found" })), new Promise((r) => setTimeout(r, 4000, { size: 0 }))]);
+  async function keepFile(name, url, res){ await (await caches.open(name)).put(url, res || await fetchFile(url)); if (name === SOUND_STORE) keptSounds.add(new URL(url).href); }
+  async function dropFile(name, url){ keptSounds.delete(new URL(url).href); try { await (await caches.open(name)).delete(url); } catch { /* already gone */ } }
+
+  // Downloads run one story at a time
+  const job = { id: null, done: 0, total: 1, queue: [], cancel: false };
+  const isWaiting = (id) => job.id === id || job.queue.includes(id);
+  function queueStories(ids){
+    const fresh = ids.filter((id) => !isWaiting(id));
+    if (!fresh.length || !canKeep) return;
+    job.queue.push(...fresh);
+    if (!job.id) runQueue(); else renderKeep();
+  }
+  async function runQueue(){
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});      // asks the browser not to clear the files by itself
+    while (job.queue.length){
+      const story = storyById(job.queue.shift());
+      if (!story) continue;
+      Object.assign(job, { id: story.id, done: 0, total: 1, cancel: false });
+      renderKeep();
+      try {
+        await downloadStory(story);
+      } catch (err){
+        if (!err.cancelled){
+          const full = err.name === "QuotaExceededError";
+          showToast(full ? "Laitteen muisti on täynnä. Poista jokin lataus ja yritä uudelleen." : !navigator.onLine ? "Lataus keskeytyi: netti katkesi" : `”${story.title}” ei latautunut: ${err.message}`, true);
+          if (full || !navigator.onLine) job.queue = [];
         }
       }
+      job.id = null;
+      markBooks(story.id);
+      renderKeep();
     }
-  });
-
-  async function openBgMusic(){
-    renderBgTrackList();
-    openLayer(bgMusicOverlay);
-    bgTracksCache = await listBgTracks();
-    renderBgTrackList();
   }
-  bgMusicBtn.addEventListener("click", openBgMusic);
-  document.getElementById("playerMusicBtn").addEventListener("click", openBgMusic);
+  async function downloadStory(story){
+    const files = filesOf(story).sort((a, b) => (a === story.audioUrl) - (b === story.audioUrl));      // the long audio last
+    const cache = await caches.open(STORY_STORE), before = kept.get(story.id), added = [];
+    const weight = (url) => url === story.audioUrl ? 4 : 1, good = [], sizes = [];
+    job.total = files.reduce((sum, url) => sum + weight(url), 0) || 1;
+    try {
+      for (const url of files){
+        if (job.cancel) throw Object.assign(new Error("peruttu"), { cancelled: true });
+        try {
+          const res = await fetchFile(url), hidden = res.type === "opaque";
+          added.push(url);
+          await cache.put(url, res);
+          if (hidden) await checkFile(url, url === story.audioUrl);
+          sizes.push(hidden ? aboutFile(url).then((m) => m.size) : Number(res.headers.get("content-length")) || 0);
+          good.push(url);
+        } catch (err){
+          if (url === story.audioUrl && err.broken && (await aboutFile(url)).lost) throw new Error("tiedostoa ei löytynyt");
+          if (url === story.audioUrl || !(err.status || err.broken)) throw err;
+          await cache.delete(url);                  // a picture that does not exist any more does not stop the others
+        }
+        job.done += weight(url);
+        renderKeep();
+      }
+      const note = { id: story.id, stamp: stampOf(story), files: good, bytes: (await Promise.all(sizes)).reduce((a, b) => a + b, 0) };
+      await saveNote(story.id, note);
+      kept.set(story.id, note);
+    } catch (err){
+      for (const url of added) if (!before || !before.files.includes(url)) await cache.delete(url);      // nothing half-finished is left behind
+      throw err;
+    }
+    if (before) for (const url of before.files) if (!good.includes(url)) await cache.delete(url);
+  }
+  async function dropStories(ids){
+    const cache = canKeep && await caches.open(STORY_STORE);
+    for (const id of ids){
+      job.queue = job.queue.filter((q) => q !== id);
+      const note = kept.get(id);
+      if (!note) continue;
+      kept.delete(id);
+      await cache.delete(noteUrl(id));
+      const others = new Set([...kept.values()].flatMap((n) => n.files));
+      for (const url of note.files) if (!others.has(url)) await cache.delete(url);
+      markBooks(id);
+    }
+    if (offline){ sortOut(); renderLibrary(); }
+    renderKeep();
+  }
+  const onMobileData = () => !!(navigator.connection && navigator.connection.type === "cellular");
+  // After every visit to the library: changed stories are downloaded again, deleted ones are removed
+  function keepUpToDate(){
+    const gone = [...kept.keys()].filter((id) => !storyById(id));
+    if (gone.length) dropStories(gone);
+    const old = allStories.filter((s) => kept.has(s.id) && kept.get(s.id).stamp !== stampOf(s)).map((s) => s.id);
+    queueStories(old);
+    if (keepAll() && !onMobileData()) keepEverything();
+  }
+  function keepEverything(){
+    queueStories(allStories.filter((s) => !isDraft(s) && !kept.has(s.id)).map((s) => s.id));
+    (async () => { for (const s of SOUNDS) if (!keptSounds.has(s.url)) await keepFile(SOUND_STORE, s.url, await fetchFile(s.url + "?suoraan=1")); })().catch(() => {});
+  }
+  // A background sound is repeated many times, so it is stored after the first time it has been played
+  const soundUrl = (sound) => sound.own && keptSounds.has(sound.url) ? localUrl(sound.url) : sound.url;
+  function keepSound(sound){
+    if (!sound.own || offline || !canKeep || keptSounds.has(sound.url) || sound.size > 6e7) return;
+    keepFile(SOUND_STORE, sound.url).catch(() => {});
+  }
 
-  document.getElementById("bgVolumeSlider").addEventListener("input", (e) => {
-    const vol = parseInt(e.target.value, 10);
-    bgAudioEl.volume = vol / 100;
-    saveBgMusicSettings({ ...getBgMusicSettings(), volume: vol });
+  // ---------- Without a network ----------
+  let offline = !navigator.onLine;
+  let allStories = [];                              // the whole library. Without a network only the downloaded part is shown.
+  function sortOut(){
+    const finished = allStories.filter((s) => !isDraft(s));
+    currentStories = offline ? finished.filter((s) => kept.has(s.id)) : finished;
+    draftStories = offline ? [] : allStories.filter(isDraft);
+  }
+  function showOffline(){
+    document.documentElement.classList.toggle("offline", offline);
+    $("offlineNote").hidden = !offline || !currentStories.length;
+    $("offlineNote").querySelector("span").textContent = "Ei nettiä. Näytetään ladatut sadut.";
+  }
+  function needsNet(){
+    if (!offline && navigator.onLine) return false;
+    showToast("Tämä onnistuu, kun netti toimii", true);
+    return true;
+  }
+  window.addEventListener("online", () => { if (currentUser) refreshLibrary(); });
+  window.addEventListener("offline", () => setTimeout(() => {      // short breaks do not matter
+    if (navigator.onLine || offline) return;
+    offline = true;
+    sortOut();
+    renderLibrary();
+  }, 3000));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && offline && navigator.onLine && currentUser) refreshLibrary(); });
+
+  // ---------- Downloads on the page ----------
+  const keptMark = (story) => kept.has(story.id) ? `<span class="kept-mark">${icon("kept")}</span>` : "";
+  function markBooks(id){
+    const story = storyById(id);
+    document.querySelectorAll(".book").forEach((b) => {
+      if (b.dataset.id !== id) return;
+      const mark = b.querySelector(".kept-mark");
+      if (mark) mark.remove();
+      if (story) b.querySelector(".volume").insertAdjacentHTML("beforeend", keptMark(story));
+    });
+  }
+  function keepRowHtml(story){
+    const id = escapeAttr(story.id), note = kept.get(story.id);
+    if (!canKeep) return "";
+    if (isWaiting(story.id)){
+      const p = job.id === story.id ? job.done / job.total : 0;
+      return `<div class="progress" style="--done:${p.toFixed(2)}"><i></i><span>${job.id === story.id ? `Ladataan, ${Math.round(p * 100)} %` : "Odottaa vuoroaan"}</span></div><button class="text-btn" data-action="cancel-keep" data-id="${id}">Peru</button>`;
+    }
+    if (note) return `<span class="ok">${icon("kept")}Ladattu${note.bytes ? `, ${megabytes(note.bytes)}` : ""}</span><button class="link-btn" data-action="drop" data-id="${id}">Poista lataus</button>`;
+    return `<button class="text-btn" data-action="keep" data-id="${id}">${icon("download")}Lataa tähän laitteeseen</button>`;
+  }
+  function renderKeep(){
+    const row = $("keepRow"), open = pageStoryId && storyById(pageStoryId);
+    if (row && open) row.innerHTML = keepRowHtml(open);
+    const list = allStories.filter((s) => kept.has(s.id)), bytes = [...kept.values()].reduce((sum, n) => sum + n.bytes, 0), now = job.id && storyById(job.id);
+    $("keepSummary").textContent = list.length ? `${list.length === 1 ? "1 satu" : `${list.length} satua`} toimii ilman nettiä${bytes ? `, ${megabytes(bytes)}` : ""}` : "Lataa satuja, niin ne toimivat ilman nettiä";
+    $("keepAllSwitch").setAttribute("aria-checked", keepAll());
+    $("keepProgress").hidden = !now;
+    if (now) $("keepProgress").innerHTML = `<div class="progress" style="--done:${(job.done / job.total).toFixed(2)}"><i></i><span>${job.queue.length ? `Ladataan, ${job.queue.length + 1} jäljellä` : "Ladataan"}</span></div>`;
+    $("dropAllBtn").hidden = !list.length;
+    $("keepList").innerHTML = list.map((s) => `<div class="kept-item"><span class="cover thumb" data-cover="${escapeAttr(s.id)}"></span><span class="name">${escapeHtml(s.title)}<small>${megabytes(kept.get(s.id).bytes)}</small></span><button class="icon-btn danger" data-action="drop" data-id="${escapeAttr(s.id)}" aria-label="Poista lataus: ${escapeAttr(s.title)}">${icon("trash")}</button></div>`).join("");
+    watchCovers($("keepList"));
+  }
+  $("keepBtn").hidden = !canKeep;
+  $("keepBtn").addEventListener("click", () => { renderKeep(); openLayer($("keepOverlay")); });
+  $("keepAllSwitch").addEventListener("click", () => {
+    const on = !keepAll();
+    store.set("keep-all", on);
+    if (!on) job.queue = [];
+    else if (!needsNet() && (!onMobileData() || confirm("Laite käyttää nyt mobiilidataa. Ladataanko sadut heti?"))) keepEverything();
+    renderKeep();
+  });
+  $("dropAllBtn").addEventListener("click", async () => {
+    if (!confirm("Poistetaanko kaikki lataukset tästä laitteesta? Sadut säilyvät kirjastossa.")) return;
+    store.set("keep-all", false);
+    job.queue = [];
+    job.cancel = true;
+    await dropStories([...kept.keys()]);
+    showToast("Lataukset poistettu");
   });
 
-  document.getElementById("bgUploadBtn").addEventListener("click", () => {
-    document.getElementById("bgFileInput").click();
+  // ---------- Background sounds ----------
+  // Noise, nature and lullabies that play under a story, after it or on their own.
+  // The files are in the folder aanet. To add one for everybody, put the file there and add a line here.
+  // tune: a melody starts again from its beginning. The others flow from their end back into their beginning.
+  const SOUNDS = [
+    { id:"valkoinen-kohina", name:"Valkoinen kohina", art:"sheep" },
+    { id:"ruskea-kohina", name:"Ruskea kohina", art:"sleepyBear" },
+    { id:"sade", name:"Sade", art:"rain" },
+    { id:"meri", name:"Meren aallot", art:"sea" },
+    { id:"tuutulaulu", name:"Tuutulaulu", art:"cradle", tune:true },
+    { id:"tuiki-tahtonen", name:"Tuiki tähtönen", art:"star", tune:true },
+    { id:"unimusiikki", name:"Unimusiikki", art:"musicBox" },
+    { id:"puro", name:"Puro", art:"stream" },
+    { id:"takkatuli", name:"Takkatuli", art:"fire" },
+    { id:"kesayo", name:"Kesäyö", art:"summerNight" },
+    { id:"kissa", name:"Kissan kehräys", art:"sleepyCat" },
+    { id:"linnut", name:"Linnunlaulu", art:"bird" }
+  ].map((s) => ({ ...s, loop:true, url:new URL(`aanet/${s.id}.mp3`, location.href).href }));
+
+  // The pictures are round stickers in a box of 100 x 100
+  const SOUND_ART = (() => {
+    const fill = (c) => `<rect width="100" height="100" fill="${c}"/>`;
+    const lids = (x1, x2, y, w, c) => line(`M${x1 - w} ${y}q${w} ${w * .9} ${2 * w} 0M${x2 - w} ${y}q${w} ${w * .9} ${2 * w} 0`, c || INK, 2.4);
+    const spots = (list, r, f) => list.map(([x, y, k]) => oval(x, y, r * (k || 1), r * (k || 1), f)).join("");
+    const cloud = `<path fill="#fff" transform="translate(12 14) scale(.98)" d="M18 44C6 44 2 37 3 31s7-10 13-9C18 10 28 4 39 5s18 9 19 17c8-3 17 0 19 8s-3 14-13 14z"/>`;
+    const night = spots([[16, 22], [30, 12, .7], [84, 60, .8], [12, 58, .7], [62, 14, .8]], 1.8, "#ffe9a8");
+    const own = (bg, art, y, k) => () => fill(bg) + place(art(), 50, y, k);
+    return {
+      sheep: () => fill("#a9d4ec") + shape("M0 78Q48 64 100 80V100H0Z", "#d9eef8") + line("M38 70V84M62 70V84", "#4e4160", 6) +
+        spots(Array.from({ length:12 }, (_, i) => [50 + 27 * Math.cos(i * Math.PI / 6), 51 + 18 * Math.sin(i * Math.PI / 6)]), 10.5, "#fff") + oval(50, 51, 28, 20, "#fff") +
+        oval(32, 52, 8, 4.600, "#4e4160", 'transform="rotate(20 32 52)"') + oval(68, 52, 8, 4.600, "#4e4160", 'transform="rotate(-20 68 52)"') + oval(50, 58, 14.500, 16, "#4e4160") + spots([[42, 43], [50, 40, 1.100], [58, 43]], 7, "#fff") + lids(43.5, 56.5, 57, 3.4, "#fff3e0") + line("M46.500 66q3.500 2.800 7 0", "#fff3e0", 2.200),
+      sleepyBear: () => fill("#e2b982") + spots([[25, 34], [75, 34]], 12, "#8f5c39") + spots([[25, 35], [75, 35]], 6.500, "#d9a679") + oval(50, 57, 34, 29, "#9a6540") + oval(50, 68, 16.500, 12, "#ecc9a0") + oval(50, 61.500, 6.800, 5, INK) + line("M50 66v3.500M44.500 70q2.700 3.400 5.500 0q2.800 3.400 5.500 0", INK, 2) + lids(35, 65, 54, 5) + oval(27, 65, 5.500, 4.400, BLUSH, 'opacity=".75"') + oval(73, 65, 5.500, 4.400, BLUSH, 'opacity=".75"'),
+      cloud: () => fill("#8fbfe0") + `<g transform="translate(0 14)">${cloud}</g>` + lids(43, 61, 50, 4.200) + oval(35, 56, 4, 3.200, BLUSH, 'opacity=".75"') + oval(69, 56, 4, 3.200, BLUSH, 'opacity=".75"') + line("M48.500 55q3.500 3 7 0", INK, 2),
+      rain: () => fill("#6f9fc8") + [[24, 68], [40, 74], [56, 68], [72, 75], [32, 88], [49, 92], [66, 89]].map(([x, y]) => shape(`M${x} ${y - 8}C${x + 4} ${y - 2} ${x + 4.500} ${y + 4} ${x} ${y + 4}S${x - 4} ${y - 2} ${x} ${y - 8}Z`, "#dff1fa")).join("") + cloud + lids(43, 61, 36, 4.200) + oval(35, 42, 4, 3.200, BLUSH, 'opacity=".75"') + oval(69, 42, 4, 3.200, BLUSH, 'opacity=".75"') + line("M48.500 41q3.500 3 7 0", INK, 2),
+      sea: () => fill("#fbd9a0") + oval(68, 38, 15, 15, "#ffbe3d") + shape("M0 46q12.500-9 25 0t25 0t25 0t25 0V100H0Z", "#6bb7d8") + shape("M-8 62q13-10 26 0t26 0t26 0t26 0t26 0V100H-8Z", "#3c8fc0") + shape("M0 79q12.500-9 25 0t25 0t25 0t25 0V100H0Z", "#2a6a9f") + line("M0 47q12.500-9 25 0t25 0t25 0t25 0M-8 63q13-10 26 0t26 0t26 0t26 0", "#eef9fd", 2.800),
+      stream: () => fill("#7fc08a") + shape("M56-2C74 20 28 32 42 52S86 76 66 102H22C42 82 4 68 16 46S42 20 34-2Z", "#5aaed6") + line("M46 8C52 22 28 34 28 48M34 62C46 72 54 80 48 94M50 66C58 74 62 82 58 92", "#d5eefa", 3) + oval(72, 40, 12, 9, "#b7b3c6") + oval(83, 47, 9, 7, "#9c98b0") + oval(14, 74, 11, 8, "#b7b3c6") + soft("M80 6L92 28H68Z", "#3f8f6b", 3) + soft("M14 8L24 26H4Z", "#3f8f6b", 3),
+      fire: () => fill("#4a2b52") + shape("M50 12C63 29 78 40 76 60C74 77 63 85 50 85C37 85 26 77 25 61C24 48 33 43 35 31C42 35 45 40 45 46C50 38 53 27 50 12Z", "#f2792b") + shape("M50 40C59 51 66 57 65 67C64 78 57 84 50 84C43 84 36 78 36 68C36 59 46 54 50 40Z", "#ffc93d") + shape("M50 60C54 66 58 69 57 75C56 81 53 84 50 84C47 84 43 81 43 76C43 71 48 68 50 60Z", "#fff3c4") + line("M24 88L76 79M24 79L76 88", "#8a5a3c", 8) + spots([[24, 26], [77, 24, .8], [70, 12, .7]], 2, "#ffc93d"),
+      summerNight: () => fill("#22306b") + night + `<use href="#moon" x="44" y="10" width="46" height="46"/>` + shape("M-2 102V80L6 62L10 80L18 56L22 80L32 66L34 82L46 58L48 82L58 68L62 82L72 60L76 82L86 64L90 82L102 70V102Z", "#123c48") + [[28, 48], [64, 64], [14, 42], [84, 58]].map(([x, y]) => oval(x, y, 6, 6, "#ffe27a", 'opacity=".28"') + oval(x, y, 2.700, 2.700, "#ffe27a")).join(""),
+      bird: () => fill("#cfe9a6") + line("M-4 82Q40 74 104 86", "#8a5a3c", 7) + shape("M78 80C80 64 94 60 100 62C98 74 90 82 78 82Z", "#58a86a") + shape("M8 80C2 68 6 58 14 56C20 66 18 76 8 80Z", "#58a86a") + place(ART.bird(), 48, 80, .76),
+      sleepyCat: () => fill("#f4bfae") + oval(50, 84, 46, 12, "#8c4a7a") + shape("M16 74C12 44 46 34 66 40C88 46 92 70 84 82H22C18 80 16 78 16 74Z", "#f0a04b") + line("M56 40l3 11M67 42l1 11M77 47l-2 10", "#c9742a", 4) + line("M82 80C66 90 48 88 40 80", "#d9862f", 9) + shape("M12 58L15 37Q16 34 19 36L29 46ZM52 58L49 37Q48 34 45 36L35 46Z", "#f0a04b") + oval(32, 61, 21, 17.500, "#f0a04b") + oval(32, 68, 9, 6.500, "#fff3e0") + shape("M29.500 62.500h5L32 65.500Z", "#e2607a") + lids(23, 41, 58, 4) + line("M32 65.500v2.500", INK, 1.800),
+      cradle: () => fill("#a996dc") + night + shape("M17 48C13 22 34 13 50 17C40 26 38 38 38 48Z", "#9a5a36") + shape("M15 46H85C83 68 70 78 50 78S17 68 15 46Z", "#c98a5a") + shape("M36 46H85C84 54 82 60 78 65C64 56 50 55 38 58Z", "#fff3e0") + starShape(62, 53, 4.500, "#f58f9c") + starShape(76, 52, 3.500, "#5aa9d6") + starShape(48, 52, 3.500, "#7cc47a") + line("M30 76L24 84M70 76L76 84", "#9a5a36", 5) + line("M12 82Q50 98 88 82", "#9a5a36", 6),
+      star: () => fill("#2f4190") + night + `<g transform="translate(50 93) scale(.82)">${ART.star()}</g>`,
+      moon: () => fill("#35488f") + night + `<use href="#moon" x="16" y="14" width="74" height="74"/>`,
+      musicBox: () => fill("#6a55ad") + shape("M24 50L32 26H82L74 50Z", "#c24a68") + shape("M29 47L35 30H77L71 47Z", "#ffd9a8") + soft("M24 54H74V84H24Z", "#e2607a", 5) + shape("M22 62H76V69H22Z", "#ffd35c") + line("M78 70H86V60", "#ffe9a8", 4) + oval(86, 57, 4.500, 4.500, "#ffe9a8") + `<g transform="translate(35 1)">` + line("M9 22V8l13-3v14", "#ffe08a", 3.400) + oval(6, 22, 4.200, 3.400, "#ffe08a") + oval(19, 19, 4.200, 3.400, "#ffe08a") + "</g>" + starShape(15, 30, 4, "#ffe08a") + starShape(88, 34, 3.500, "#ffe08a"),
+      note: () => fill("#ffcb45") + line("M38 70V32L70 24V61", "#1c2a56", 7) + line("M38 42L70 34", "#1c2a56", 7) + oval(30, 71, 11.500, 9, "#1c2a56") + oval(62, 62, 11.500, 9, "#1c2a56"),
+      rabbit: own("#f7c6c9", ART.rabbit, 98, .68), bear: own("#bfe0c2", ART.bear, 98, .76), boat: own("#bfe3f3", ART.boat, 88, .60), train: own("#fbe2a8", ART.train, 78, .66)
+    };
+  })();
+  const soundArt = (id) => `<svg viewBox="0 0 100 100" aria-hidden="true">${(SOUND_ART[id] || SOUND_ART.note)()}</svg>`;
+  const OWN_PICTURES = { note:"Nuotti", moon:"Kuu", star:"Tähti", cloud:"Pilvi", rabbit:"Pupu", bear:"Karhu", boat:"Vene", train:"Juna" };
+
+  // "mfx1a2b3-sade_ja_tuuli.mp3" is shown as "Sade ja tuuli"
+  function trackTitle(file){
+    const name = file.replace(/^[a-z0-9]{7,9}-/, "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[_\s]+/g, " ").trim() || file;
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  // What was chosen on this device. The older version kept its choice in "bgmusic".
+  const oldMusic = store.get("bgmusic", {}) || {};
+  const soundPrefs = Object.assign({ id: oldMusic.path || "sade", volume: oldMusic.volume != null ? Math.round(Math.sqrt(oldMusic.volume / 100) * 100) : 60, volumes: {}, after: true, withStory: false }, store.get("sound", {}));
+  const saveSoundPrefs = () => store.set("sound", soundPrefs);
+  let ownSounds = store.get("own-sounds", null) || (oldMusic.path && oldMusic.url ? [{ id: oldMusic.path, own: true, url: oldMusic.url, name: trackTitle(oldMusic.name || "Oma ääni"), loop: true, art: "note", size: 0 }] : []);
+  const allSounds = () => [...ownSounds, ...SOUNDS];
+  const soundById = (id) => allSounds().find((s) => s.id === id);
+  const soundNow = () => soundById(soundPrefs.id) || SOUNDS.find((s) => s.id === "sade");
+
+  // ---------- Playing a background sound ----------
+  // A looping sound is played by two players in turn. The next one starts before the first has ended, so no gap is heard.
+  const decks = [$("bgAudioEl"), $("bgAudioEl2")];
+  const bg = { on:false, sound:null, deck:0, parts:[1, 0], level:1, turning:false, single:false, glides:[] };
+  const volumeWorks = (() => { const a = new Audio(); a.volume = .5; return a.volume === .5; })();      // on an iPhone only the side buttons change it
+  const volumeOf = (sound) => soundPrefs.volumes[sound.id] != null ? soundPrefs.volumes[sound.id] : soundPrefs.volume;
+  function setLevels(){
+    const loud = bg.sound ? (volumeOf(bg.sound) / 100) ** 2 : 0;
+    decks.forEach((d, i) => { d.volume = Math.min(1, Math.max(0, loud * bg.level * bg.parts[i])); });
+  }
+  // Calls step with 0...1 while the seconds pass. Goes by the clock, because a phone with its screen off slows timers down.
+  function glide(seconds, step, done){
+    const from = performance.now();
+    const timer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - from) / 1000 / seconds);
+      step(p);
+      if (p === 1){ clearInterval(timer); if (done) done(); }
+    }, 50);
+    step(0);
+    return () => clearInterval(timer);
+  }
+  function stopGlides(){ bg.glides.forEach((stop) => stop()); bg.glides = []; bg.turning = false; }
+
+  function startSound(sound){
+    if (!sound) return;
+    cancelFade();
+    stopGlides();
+    const same = bg.sound && bg.sound.id === sound.id && bg.sound.url === sound.url, deck = decks[bg.deck];
+    if (!same || !deck.getAttribute("src")){
+      const src = soundUrl(sound);
+      decks.forEach((d) => { d.pause(); d.src = src; });
+      bg.deck = 0;
+    }
+    bg.sound = sound;
+    bg.on = bg.bar = true;
+    bg.held = false;
+    bg.parts = bg.deck ? [0, 1] : [1, 0];
+    decks[1 - bg.deck].pause();
+    decks.forEach((d) => { d.loop = sound.loop; });
+    const player = decks[bg.deck];
+    if (!same && player.readyState) player.currentTime = 0;
+    bg.glides.push(glide(sound.tune ? .3 : 1.2, (p) => { bg.level = p; setLevels(); }));
+    player.play().catch((err) => {
+      if (err.name === "AbortError" || bg.sound !== sound) return;
+      pauseSound();
+      if (err.name !== "NotAllowedError") showToast(offline ? "Tätä ääntä ei ole tallessa tässä laitteessa" : "Ääntä ei saatu soimaan", true);
+    });
+    soundPrefs.id = sound.id;
+    saveSoundPrefs();
+    renderSounds();
+    announceToPhone();
+    keepSound(sound);
+  }
+  function pauseSound(){
+    bg.on = false;
+    stopGlides();
+    decks.forEach((d) => d.pause());
+    bg.level = 1;
+    renderSounds();
+    announceToPhone();
+  }
+  // Quietly away. The buttons show it as switched off at once.
+  function fadeSound(seconds){
+    if (!bg.on) return;
+    stopGlides();
+    bg.on = false;
+    const from = bg.level;
+    bg.glides.push(glide(seconds, (p) => { bg.level = from * (1 - p); setLevels(); }, pauseSound));
+    renderSounds();
+  }
+  // Someone pressed a button. A sound that was switched on during a story comes back with the next story.
+  function switchSound(sound, on){
+    soundPrefs.withStory = on && !!currentPlayingId;
+    if (on) startSound(sound); else { cancelFade(); saveSoundPrefs(); fadeSound(.4); }
+  }
+  const toggleSound = () => switchSound(soundNow(), !bg.on);
+  const pressSound = (id) => { const s = soundById(id); if (s) switchSound(s, !(bg.on && bg.sound.id === id)); };
+
+  function turnOver(){
+    const now = decks[bg.deck], n = 1 - bg.deck, next = decks[n], { tune } = bg.sound;
+    bg.turning = true;
+    if (next.readyState) next.currentTime = 0;
+    bg.parts[n] = tune ? 1 : 0;
+    setLevels();
+    next.play().then(() => {
+      if (!bg.turning){ if (n !== bg.deck) next.pause(); return; }
+      const span = Math.max(.3, Math.min(overlapOf(bg.sound), now.duration - now.currentTime - .1));
+      bg.glides.push(glide(span, (p) => {
+        bg.parts[n] = tune ? 1 : Math.sin(p * Math.PI / 2);
+        bg.parts[1 - n] = tune ? 1 : Math.cos(p * Math.PI / 2);
+        setLevels();
+      }, () => {
+        bg.deck = n;
+        bg.parts[1 - n] = 0;
+        now.pause();
+        bg.turning = false;
+      }));
+    }).catch(() => { bg.turning = false; bg.single = true; bg.parts[n] = 0; });      // only one player at a time: its own loop is used
+  }
+  const overlapOf = (sound) => sound.tune ? 2.5 : sound.own ? 1.2 : 3;
+  decks.forEach((d, i) => {
+    d.addEventListener("timeupdate", () => {
+      checkSleep();
+      if (!bg.on || i !== bg.deck || bg.turning || bg.single || !bg.sound.loop || !volumeWorks) return;
+      const over = overlapOf(bg.sound);
+      if (isFinite(d.duration) && d.duration > over * 4 && d.duration - d.currentTime < over + .3) turnOver();
+    });
+    d.addEventListener("ended", () => { if (bg.on && i === bg.deck) pauseSound(); });                 // a sound that is played once
+    // The phone paused or continued it by itself, for example because of a call
+    d.addEventListener("pause", () => { if (bg.on && i === bg.deck && !bg.turning && !d.ended && d.paused){ bg.on = false; bg.byPhone = true; renderSounds(); } });
+    d.addEventListener("play", () => { if (!bg.on && bg.byPhone && i === bg.deck){ bg.on = true; renderSounds(); } bg.byPhone = false; });
+    d.addEventListener("error", () => { if (bg.on && i === bg.deck && d.getAttribute("src")){ pauseSound(); d.removeAttribute("src"); showToast(offline ? "Tätä ääntä ei ole tallessa tässä laitteessa" : "Ääntä ei saatu soimaan", true); } });
   });
-  document.getElementById("bgFileInput").addEventListener("change", async (e) => {
+
+  // ---------- Sounds on the page ----------
+  const soundIsOn = (s) => bg.on && bg.sound.id === s.id;
+  const soundHtml = (s) => `<button class="sound" data-action="sound" data-id="${escapeAttr(s.id)}" aria-pressed="${soundIsOn(s)}"><span class="sound-disc"><span class="sticker">${soundArt(s.art)}</span><span class="sound-badge">${icon("pause")}</span></span><span class="sound-name">${escapeHtml(s.name)}</span></button>`;
+  const soundShelfHtml = () => `<section class="shelf"><div class="shelf-head"><h2><span class="sticker">${soundArt("note")}</span>Taustaäänet</h2></div><div class="sound-row">${allSounds().map(soundHtml).join("")}</div></section>`;
+  function renderSounds(){
+    const now = soundNow();
+    document.querySelectorAll('.sound[data-action="sound"]').forEach((b) => { b.setAttribute("aria-pressed", bg.on && b.dataset.id === bg.sound.id); });
+    for (const id of ["stripSwitch", "readSoundBtn"]) $(id).setAttribute("aria-checked", bg.on);
+    $("soundsBtn").classList.toggle("active", bg.on);
+    if ($("stripArt").dataset.art !== now.art) for (const id of ["stripArt", "soundBarArt"]){ $(id).dataset.art = now.art; $(id).innerHTML = soundArt(now.art); }
+    $("stripName").textContent = $("soundBarName").textContent = now.name;
+    $("soundVolume").value = volumeOf(now);
+    // The small bar belongs to the story while one is open
+    const bar = !!bg.bar && !currentPlayingId;
+    $("soundBar").hidden = !bar;
+    $("app").classList.toggle("has-player", bar || !!currentPlayingId);
+    $("soundBarBtn").innerHTML = icon(bg.on ? "pause" : "play");
+    $("soundBarBtn").setAttribute("aria-label", bg.on ? "Tauko" : "Toista");
+    showSleep();
+  }
+  $("stripSwitch").addEventListener("click", toggleSound);
+  $("readSoundBtn").addEventListener("click", toggleSound);
+  $("soundBarBtn").addEventListener("click", toggleSound);
+  $("soundBarClose").addEventListener("click", () => {
+    bg.bar = false;
+    if (bg.on) switchSound(bg.sound, false); else renderSounds();
+    if (!currentPlayingId) setSleep(null);
+  });
+
+  let editingSounds = false;
+  function renderSoundGrid(){
+    const list = editingSounds ? ownSounds : allSounds();
+    $("soundGrid").classList.toggle("editing", editingSounds);
+    $("soundGrid").innerHTML = list.map((s) => editingSounds ? soundHtml(s).replace('data-action="sound"', 'data-action="edit-sound"').replace("#i-pause", "#i-pencil").replace(/ aria-pressed="\w+"/, "") : soundHtml(s)).join("");
+    $("soundTitle").textContent = editingSounds ? "Omat äänet" : "Taustaäänet";
+    $("volumeRow").hidden = editingSounds || !volumeWorks;
+    $("soundSettings").hidden = editingSounds;
+    $("addSoundBtn").hidden = $("moreSounds").hidden = !canEdit;
+    $("editSoundsBtn").hidden = !canEdit || !ownSounds.length;
+    $("editSoundsBtn").setAttribute("aria-pressed", editingSounds);
+    $("editSoundsBtn").querySelector("span").textContent = editingSounds ? "Valmis" : "Muokkaa omia ääniä";
+  }
+  function openSounds(){
+    editingSounds = false;
+    renderSoundGrid();
+    renderSounds();
+    openLayer($("soundOverlay"));
+    loadOwnSounds();
+  }
+  $("editSoundsBtn").addEventListener("click", () => { editingSounds = !editingSounds; renderSoundGrid(); });
+  $("soundVolume").addEventListener("input", () => {
+    soundPrefs.volumes[soundNow().id] = Number($("soundVolume").value);
+    saveSoundPrefs();
+    setLevels();
+  });
+  function showAfter(){ $("afterSwitch").setAttribute("aria-checked", soundPrefs.after); }
+  $("afterSwitch").addEventListener("click", () => { soundPrefs.after = !soundPrefs.after; saveSoundPrefs(); showAfter(); });
+  showAfter();
+  $("soundSleepBtn").addEventListener("click", openSleep);
+  $("soundCredits").innerHTML = `
+    <p>Valkoinen ja ruskea kohina, tuutulaulu (Brahms), Tuiki tähtönen ja unimusiikki on tehty Satukirjastoon.</p>
+    <p>Sade: <a href="https://freesound.org/people/alex36917/sounds/524605/" target="_blank" rel="noopener">rain ambience</a>, alex36917, lisenssi <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" target="_blank" rel="noopener">CC BY 4.0</a>. Lyhennetty ja tasattu.</p>
+    <p>Vapaasti käytettävät äänitteet: meren aallot florianreichelt, puro gluckose, takkatuli inchadney, linnunlaulu kvgarlic, kissan kehräys yetcop (<a href="https://freesound.org" target="_blank" rel="noopener">freesound.org</a>) ja kesäyö Lisa Redfern (<a href="https://soundbible.com" target="_blank" rel="noopener">soundbible.com</a>).</p>`;
+
+  // ---------- Own sounds ----------
+  // They are in the folder bgmusic of the file storage. The name, the picture and the choice about looping travel with the file.
+  let soundsLoadedAt = 0;
+  function setOwnSounds(list){
+    const changed = JSON.stringify(list) !== JSON.stringify(ownSounds);
+    ownSounds = list;
+    store.set("own-sounds", ownSounds);
+    if (bg.sound && bg.sound.own) bg.sound = soundById(bg.sound.id) || bg.sound;
+    if (!changed) return;
+    renderSoundGrid();
+    renderSounds();
+    renderHome();
+  }
+  async function loadOwnSounds(){
+    if (offline || !currentUser || Date.now() - soundsLoadedAt < 30000) return;
+    soundsLoadedAt = Date.now();
+    try {
+      const { items } = await listAll(ref(storage, "bgmusic"));
+      const list = await Promise.all(items.map(async (item) => {
+        const [url, about] = await Promise.all([getDownloadURL(item), getMetadata(item).catch(() => ({}))]), info = about.customMetadata || {};
+        return { id: item.fullPath, own: true, url, name: info.name || trackTitle(item.name), loop: info.loop !== "no", art: OWN_PICTURES[info.picture] ? info.picture : "note", size: about.size || 0 };
+      }));
+      setOwnSounds(list.sort((a, b) => b.id.localeCompare(a.id)));                // newest first: the file name starts with its time
+    } catch { soundsLoadedAt = 0; /* the ones seen last time are still shown */ }
+  }
+
+  let soundDraft = null;                            // the sound in the form: { file, src, name, art, loop } or an own sound being edited
+  const megabytes = (bytes) => bytes ? (bytes / 1e6 < 1 ? "alle 1 Mt" : `${(bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0).replace(".", ",")} Mt`) : "";
+  const previewEl = new Audio();
+  function stopPreview(){ previewEl.pause(); }
+  const showPreview = () => { $("soundPreviewBtn").innerHTML = icon(previewEl.paused ? "play" : "pause"); $("soundPreviewBtn").setAttribute("aria-label", previewEl.paused ? "Kuuntele" : "Tauko"); };
+  ["play", "pause", "ended"].forEach((ev) => previewEl.addEventListener(ev, showPreview));
+  $("soundPreviewBtn").addEventListener("click", () => {
+    if (!previewEl.paused){ stopPreview(); return; }
+    if (bg.on) pauseSound();
+    previewEl.play().catch(() => {});
+  });
+  previewEl.addEventListener("loadedmetadata", () => {
+    if (soundDraft) $("soundFileInfo").textContent = [isFinite(previewEl.duration) ? formatTime(previewEl.duration) : "", megabytes(soundDraft.size)].filter(Boolean).join(", ");
+  });
+  previewEl.addEventListener("error", () => {
+    if (!soundDraft || !previewEl.getAttribute("src")) return;
+    $("soundFileInfo").textContent = soundDraft.file ? "Tätä tiedostoa ei voi soittaa. Kokeile mp3- tai m4a-tiedostoa." : "Ääntä ei saatu auki.";
+    if (soundDraft.file) $("saveSoundBtn").disabled = true;
+  });
+
+  function showLoopChoice(){
+    $("loopSwitch").setAttribute("aria-checked", soundDraft.loop);
+    $("loopHint").textContent = soundDraft.loop ? "Ääni alkaa aina alusta, kunnes sammutat sen." : "Ääni soi kerran loppuun ja sammuu.";
+  }
+  function showSoundPictures(){
+    $("soundPictures").innerHTML = Object.entries(OWN_PICTURES).map(([id, name]) => `<button type="button" data-picture="${id}" aria-label="${name}" aria-pressed="${soundDraft.art === id}"><span class="sticker">${soundArt(id)}</span></button>`).join("");
+  }
+  function openSoundForm(draft){
+    soundDraft = draft;
+    $("soundFormTitle").textContent = draft.id ? "Muokkaa ääntä" : "Lisää ääni";
+    $("saveSoundBtn").textContent = draft.id ? "Tallenna muutokset" : "Tallenna ääni";
+    $("saveSoundBtn").disabled = false;
+    $("soundChangeFile").hidden = !!draft.id;
+    $("deleteSoundBtn").hidden = !(draft.id && isAdmin);
+    $("soundProgress").hidden = true;
+    $("soundFileName").textContent = draft.file ? draft.file.name : draft.name;
+    $("soundFileInfo").textContent = megabytes(draft.size);
+    $("soundNameInput").value = draft.name;
+    showLoopChoice();
+    showSoundPictures();
+    previewEl.src = draft.src;
+    showPreview();
+    openLayer($("soundForm"), () => {
+      stopPreview();
+      previewEl.removeAttribute("src");
+      if (soundDraft && soundDraft.file) URL.revokeObjectURL(soundDraft.src);
+      soundDraft = null;
+    });
+  }
+  const pickSoundFile = () => { if (!needsNet()) $("soundFileInput").click(); };
+  $("soundChangeFile").addEventListener("click", pickSoundFile);
+  $("soundFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
-    const progressNote = document.getElementById("bgUploadProgress");
-    progressNote.hidden = false;
-    progressNote.textContent = "Ladataan... 0%";
+    const next = { file, src: URL.createObjectURL(file), size: file.size, name: trackTitle(file.name).slice(0, 40), art: "note", loop: true };
+    if (!$("soundForm").hidden){                    // another file for the open form: the choices already made stay
+      const old = soundDraft;
+      soundDraft = { ...old, file, src: next.src, size: next.size };
+      URL.revokeObjectURL(old.src);
+      if ($("soundNameInput").value === old.name) $("soundNameInput").value = soundDraft.name = next.name;
+      $("soundFileName").textContent = file.name;
+      $("saveSoundBtn").disabled = false;
+      previewEl.src = next.src;
+      return;
+    }
+    openSoundForm(next);
+  });
+  $("loopSwitch").addEventListener("click", () => { soundDraft.loop = !soundDraft.loop; showLoopChoice(); });
+  $("soundPictures").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-picture]");
+    if (!btn) return;
+    soundDraft.art = btn.dataset.picture;
+    $("soundPictures").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === btn));
+  });
+  const soundLabels = (s) => ({ name: s.name, loop: s.loop ? "yes" : "no", picture: s.art });
+  function uploadSound(path, draft, onProgress){
+    return new Promise((resolve, reject) => {
+      const task = uploadBytesResumable(ref(storage, path), draft.file, { contentType: draft.file.type || "audio/mpeg", cacheControl: "private, max-age=31536000", customMetadata: soundLabels(draft) });
+      task.on("state_changed", (snap) => { if (snap.totalBytes) onProgress(snap.bytesTransferred / snap.totalBytes); }, reject, resolve);
+    });
+  }
+  $("saveSoundBtn").addEventListener("click", async () => {
+    const draft = soundDraft, name = $("soundNameInput").value.trim();
+    if (!name){ showToast("Anna äänelle nimi", true); $("soundNameInput").focus(); return; }
+    if (needsNet()) return;
+    const btn = $("saveSoundBtn"), bar = $("soundProgress");
+    draft.name = name;
+    btn.disabled = true;
     try {
-      await uploadBgTrack(file, (pct) => { progressNote.textContent = `Ladataan... ${pct}%`; });
-      progressNote.hidden = true;
-      showToast("Ääniraita lisätty");
-      bgTracksCache = await listBgTracks();
-      renderBgTrackList();
+      if (draft.id){
+        await updateMetadata(ref(storage, draft.id), { customMetadata: soundLabels(draft) });
+        setOwnSounds(ownSounds.map((s) => s.id === draft.id ? { ...s, name, art: draft.art, loop: draft.loop } : s));
+        if (bg.sound && bg.sound.id === draft.id) decks.forEach((d) => { d.loop = draft.loop; });
+        showToast("Muutokset tallennettu");
+      } else {
+        const id = "bgmusic/" + Date.now().toString(36) + "-" + draft.file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const show = (p) => { bar.style.setProperty("--done", p); bar.querySelector("span").textContent = `Lähetetään, ${Math.round(p * 100)} %`; };
+        show(0);
+        bar.hidden = false;
+        await uploadSound(id, draft, show);
+        const url = await getDownloadURL(ref(storage, id));
+        if (canKeep && draft.size < 6e7) await keepFile(SOUND_STORE, url, new Response(draft.file, { headers: { "content-type": draft.file.type || "audio/mpeg" } })).catch(() => {});
+        setOwnSounds([{ id, own: true, url, name, loop: draft.loop, art: draft.art, size: draft.size }, ...ownSounds]);
+        if (!bg.on){ soundPrefs.id = id; saveSoundPrefs(); renderSounds(); }
+        showToast("Ääni lisätty");
+      }
+      if (soundDraft === draft) closeLayer($("soundForm"));
     } catch (err){
-      progressNote.hidden = true;
-      showToast("Virhe latauksessa: " + err.message, true);
+      showToast("Virhe tallennuksessa: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      bar.hidden = true;
     }
   });
-
-  // Restore saved background music volume/track on load
-  (function initBgMusic(){
-    const s = getBgMusicSettings();
-    const vol = s.volume != null ? s.volume : 40;
-    document.getElementById("bgVolumeSlider").value = vol;
-    bgAudioEl.volume = vol / 100;
-    if (s.url){
-      bgAudioEl.src = s.url;
-      bgAudioEl.play().catch(() => {});
+  $("deleteSoundBtn").addEventListener("click", async () => {
+    const { id } = soundDraft, sound = soundById(id);
+    if (needsNet() || !confirm("Poistetaanko tämä ääni pysyvästi?")) return;
+    try {
+      await deleteObject(ref(storage, id));
+      if (bg.sound && bg.sound.id === id){ pauseSound(); bg.sound = null; bg.bar = false; decks.forEach((d) => d.removeAttribute("src")); }
+      if (sound) dropFile(SOUND_STORE, sound.url);
+      if (soundPrefs.id === id){ soundPrefs.id = "sade"; saveSoundPrefs(); }
+      setOwnSounds(ownSounds.filter((s) => s.id !== id));
+      if (!ownSounds.length){ editingSounds = false; renderSoundGrid(); }
+      closeLayer($("soundForm"));
+      showToast("Ääni poistettu");
+    } catch (err){
+      showToast("Virhe poistossa: " + err.message, true);
     }
-  })();
+  });
+  const editSound = (id) => { const s = soundById(id); if (s) openSoundForm({ ...s, src: soundUrl(s) }); };
 
   // ---------- Voice settings ----------
   const settingsOverlay = document.getElementById("settingsOverlay");
@@ -2723,6 +3464,7 @@ import {
     const title = document.getElementById("titleInput").value.trim();
     const rawText = textInput.value.trim();
     if (!title){ showToast("Anna sadulle nimi", true); return; }
+    if (needsNet()) return;
     const btn = document.getElementById("saveTextBtn");
     btn.disabled = true;
     try {
@@ -2752,6 +3494,7 @@ import {
     const title = document.getElementById("titleInput").value.trim();
     const rawText = textInput.value.trim();
     if (!title){ showToast("Anna sadulle nimi", true); return; }
+    if (needsNet()) return;
     if (!rawText){ showToast("Tarina on tyhjä", true); return; }
     const settings = getSettings();
     if (!settings.apiKey || !settings.voiceId){
