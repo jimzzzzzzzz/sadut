@@ -103,7 +103,6 @@
   [hidden]{display:none !important;}
   .i{width:24px;height:24px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
   .i-solid{fill:currentColor;}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 
   /* ---------- Buttons: thick paper that presses down ---------- */
   .btn-primary,.btn-secondary{
@@ -163,13 +162,14 @@
     background:var(--base, var(--panel));color:var(--cover-ink, var(--ink));
   }
   .cover svg,.cover img{position:absolute;inset:0;width:100%;height:100%;display:block;}
-  .cover img{object-fit:cover;object-position:50% 30%;height:80%;}
-  .cover .cover-hill{top:auto;bottom:0;height:44%;}
+  .cover img{object-fit:cover;object-position:50% 35%;height:71%;}
+  .cover.tall img{height:88%;object-position:50% 75%;}
+  .cover .cover-hill{top:auto;bottom:0;height:37.6%;}
   .cover-title{
     position:absolute;left:9cqw;right:8cqw;top:8cqw;
     font:400 var(--fit, 14cqw)/1.04 var(--font-display);text-wrap:balance;overflow-wrap:anywhere;text-align:left;
   }
-  .cover.photo .cover-title{top:auto;bottom:6cqw;height:30cqw;display:flex;align-items:center;}
+  .cover.photo .cover-title{top:auto;bottom:4.5cqw;height:28cqw;display:flex;align-items:center;}
   .cover::after{
     content:"";position:absolute;inset:0;
     background:linear-gradient(90deg, rgba(10,14,50,.16) 0 2.2%, rgba(255,255,255,.24) 2.2% 3.4%, transparent 3.4%);
@@ -184,8 +184,8 @@
   }
   html[data-theme="night"] .volume{box-shadow:1px 1px 0 #d9d6e6, 2px 2px 0 #d9d6e6, 3px 3px 0 #aba9c6, 4px 4px 0 #6f719b, 7px 10px 14px var(--shade);}
   .thumb{width:46px;flex:none;}
-  .thumb .cover-title,.thumb .cover-hill{display:none;}
-  .thumb.photo img{height:100%;}
+  .cover.thumb .cover-title,.cover.thumb .cover-hill{display:none;}
+  .cover.thumb img{height:100%;}
 
   /* ---------- Home ---------- */
   .tab{padding-bottom:calc(var(--bar) + 40px + env(safe-area-inset-bottom));min-height:100vh;}
@@ -197,9 +197,9 @@
   .brand{font-family:var(--font-display);font-weight:900;font-size:1.6rem;line-height:1;letter-spacing:.2px;}
   .topbar-actions{display:flex;gap:10px;}
   .hero{height:calc(386px + env(safe-area-inset-top));}
-  .hero-label{position:absolute;z-index:2;left:var(--edge);top:calc(68px + env(safe-area-inset-top));font-size:2.5rem;max-width:48vw;}
+  .hero-label{position:absolute;z-index:2;left:var(--edge);top:calc(68px + env(safe-area-inset-top));font-size:clamp(1.9rem, 10vw, 2.5rem);max-width:50vw;}
   .hero-book{
-    position:absolute;z-index:2;left:50%;bottom:22px;width:176px;margin-left:-88px;padding:0;border:0;background:none;
+    position:absolute;z-index:2;left:50%;bottom:19px;width:176px;margin-left:-88px;padding:0;border:0;background:none;
     transition:transform .15s ease;
   }
   .hero-book:active{transform:scale(.97);}
@@ -208,7 +208,9 @@
 
   .shelf{margin-top:34px;}
   .shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0 var(--edge);margin-bottom:12px;}
-  .shelf-head h2{font-size:1.85rem;}
+  .shelf-head h2{display:flex;align-items:center;gap:10px;font-size:1.85rem;}
+  .shelf-head .face{width:36px;height:36px;}
+  .face{display:block;flex:none;}
   .shelf-row{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-left:var(--edge);scrollbar-width:none;padding-top:6px;}
   .shelf-row::-webkit-scrollbar{display:none;}
   /* The board the books stand on. Its front edge carries the length of each story, like a library shelf label. */
@@ -223,6 +225,7 @@
   .book:active .volume{transform:translateY(2px);}
   .book-tag{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding-top:4px;font-size:.92rem;white-space:nowrap;}
   .book-tag .i{width:18px;height:18px;}
+  .book-tag .face{width:21px;height:21px;}
   .book-tag .i-heart{color:var(--berry);width:16px;height:16px;}
   .all-stories{display:flex;justify-content:center;padding:34px 18px 0;}
 
@@ -318,18 +321,40 @@
     padding:calc(12px + env(safe-area-inset-top)) max(14px, calc((100vw - 900px) / 2)) 0;
   }
 
+  /* The story's picture, on the story page and at the start of the text */
+  .picture{position:relative;width:min(100%, 640px);margin:0 auto;overflow:hidden;background:var(--base, var(--panel));}
+  .picture:not(.photo){aspect-ratio:4/3;}
+  .picture > svg{position:absolute;inset:0;width:100%;height:100%;}
+  .picture > img{display:block;width:100%;height:auto;min-height:200px;object-fit:cover;}
+  html[data-theme="night"] .picture > svg,html[data-theme="night"] .picture > img{opacity:.93;}
+  @media (min-width:660px){ .picture{border-radius:26px;} }
+
   /* Story page */
-  .story-top{position:relative;padding:calc(56px + env(safe-area-inset-top)) 0 40px;background:linear-gradient(var(--ground), var(--ground)) left bottom / 100% 3px no-repeat, var(--glow, var(--panel));}
-  .story-top .volume{position:relative;z-index:2;width:min(228px, 58vw);margin:0 auto;}
-  .story-top .front{height:44px;}
+  .story-top{position:relative;overflow:hidden;}
+  .story-top .picture > img{max-height:66vh;}
+  .story-top .front{height:40px;}
+  @media (min-width:660px){
+    .story-top{padding-top:26px;}
+    .story-top .front{display:none;}
+    #storyPage .icon-btn{background:var(--panel);box-shadow:none;}
+  }
   .story-body{max-width:560px;margin:0 auto;padding:8px 22px calc(40px + env(safe-area-inset-bottom));}
+  .story-body h2{font-size:min(2.5rem, calc((100vw - 48px) / var(--longest, 1)));text-align:center;margin:2px 0 12px;overflow-wrap:anywhere;}
+  @media (min-width:660px){ .story-body h2{margin-top:22px;} }
+  .story-meta .face{width:26px;height:26px;}
   .story-meta{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--muted);}
   .story-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:18px 0 28px;}
   .story-actions > *{flex:1 1 150px;max-width:240px;}
   .story-teaser{font-size:1.1rem;line-height:1.65;}
   .grown-ups{margin-top:32px;padding-top:20px;border-top:2px dashed var(--line);}
   .grown-ups h3{font-size:1.35rem;margin-bottom:8px;}
-  .grown-ups div{display:flex;flex-wrap:wrap;gap:4px 22px;}
+  .grown-ups .hint{margin:10px 0 0;}
+  .text-btns{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;}
+  .type-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .type-choice button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:6px 10px;border:3px solid transparent;border-radius:20px;background:var(--panel);}
+  .type-choice button[aria-pressed="true"]{border-color:var(--berry);font-weight:700;}
+  .type-choice .face{width:32px;height:32px;}
+  .field-name{display:block;margin-bottom:8px;font-weight:700;}
   .text-btn{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0;border:0;background:none;}
   .text-btn.danger{color:var(--danger);}
   .text-btn:disabled{opacity:.6;cursor:progress;}
@@ -353,7 +378,7 @@
   .time-start,.time-end{position:absolute;bottom:8%;width:25%;text-align:center;font-size:1.02rem;font-variant-numeric:tabular-nums;}
   .time-start{left:0;}
   .time-end{right:0;}
-  .player-ground{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px, 4vh, 40px);margin-top:-26px;padding:62px 20px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent 55px, var(--ground) 55px);}
+  .player-ground{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px, 4vh, 40px);margin-top:-30px;padding:62px 20px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent 55px, var(--ground) 55px);}
   .player-ground .front{top:0;bottom:auto;}
   .player-ground > div,.player-ground > h2{position:relative;z-index:4;}
   .player-ground h2{font-size:1.9rem;text-align:center;padding:0 10px;}
@@ -371,14 +396,10 @@
 
   /* Reading page */
   .layer.reader{background:var(--paper);}
-  .read-picture{position:relative;width:min(100%, 560px);aspect-ratio:4/3;margin:0 auto;overflow:hidden;background:linear-gradient(var(--paper), var(--paper)) left bottom / 100% 3px no-repeat, var(--base, var(--panel));}
-  html[data-theme="night"] .read-picture > svg:first-child{opacity:.9;}
-  @media (min-width:620px){ .read-picture{margin-top:28px;border-radius:26px 26px 0 0;} }
-  .read-picture > svg:first-child{position:absolute;left:0;top:0;width:100%;height:calc(100% - 5px);}
-  .read-picture .front{fill:var(--paper);height:40px;}
+  @media (min-width:660px){ .reader .picture{margin-top:28px;} }
   .read-column{max-width:680px;margin:0 auto;padding:22px 24px calc(130px + env(safe-area-inset-bottom));}
   .read-column.no-picture{padding-top:calc(34px + env(safe-area-inset-top));}
-  .read-title{font-size:min(2.7rem, calc((100vw - 52px) / var(--longest, 1)));margin-bottom:24px;overflow-wrap:anywhere;}
+  .read-title{font-size:min(2.6rem, calc((100vw - 52px) / var(--longest, 1)));margin-bottom:24px;overflow-wrap:anywhere;}
   .read-body{font-size:calc(1.22rem * var(--read-size, 1));line-height:1.72;}
   .read-body p{margin:0 0 1.05em;}
   .read-body p.the-end{font:400 1.5em/1.2 var(--font-display);text-align:center;margin:1.6em 0 0;}
@@ -465,15 +486,12 @@
     .hero .orbs{width:112px;height:112px;margin:-56px 0 0 -56px;}
     .grid{grid-template-columns:repeat(auto-fill, minmax(168px, 1fr));gap:28px 26px;}
     .topics{flex-wrap:wrap;}
-    .read-picture{width:632px;}
-    .story-top .volume{width:250px;}
   }
   @media (min-width:700px) and (min-height:900px){
     .sky-stage{width:560px;}
     #playerPage{--y:340px;--ring:2.1;}
   }
   @media (max-width:350px){
-    .hero-label{font-size:2.1rem;}
     .tool{font-size:.82rem;}
     .btn-primary,.btn-secondary{padding:10px 18px;}
   }
@@ -588,7 +606,7 @@
       <svg class="land" aria-hidden="true"><use href="#land"/></svg>
       <h1 class="hero-label" id="heroLabel"></h1>
       <button class="hero-book" id="heroBook" data-action="open"></button>
-      <svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/><path d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/></svg>
+      <svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 12C160 18 330 32 560 32H1080C1290 32 1430 16 1600 6V56H0Z"/><path d="M0 12C160 18 330 32 560 32H1080C1290 32 1430 16 1600 6V56H0Z"/></svg>
     </section>
     <div class="hero-actions" id="heroActions"></div>
     <p class="hero-note" id="heroNote" hidden></p>
@@ -630,6 +648,11 @@
       <button class="row-btn" id="settingsBtn"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span><b>Lukijan ääni</b><small>ElevenLabs-avain, ääni ja laatu</small></span></button>
       <button class="row-btn" id="signOutBtn"><svg class="i" aria-hidden="true"><use href="#i-exit"/></svg><span><b>Kirjaudu ulos</b><small id="signedInAs"></small></span></button>
     </div>
+    <section id="draftSection" hidden>
+      <h2 class="topics-title">Keskeneräiset</h2>
+      <div class="rows" id="draftList"></div>
+      <p class="fine">Nämä eivät näy lapsille. Kun lisäät tekstin, satu siirtyy hyllyyn.</p>
+    </section>
     <p class="fine" id="editHint">Sadun muokkaus, äänikirjan luonti ja poisto löytyvät sadun omalta sivulta.</p>
   </main>
 
@@ -662,12 +685,11 @@
     <button class="icon-btn" data-close aria-label="Takaisin"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>
     <button class="icon-btn" id="favoriteBtn" data-action="favorite" aria-label="Lisää omaan hyllyyn"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></button>
   </div>
-  <div class="story-top" id="storyTop">
-    <h2 class="sr" id="storyName"></h2>
-    <span class="volume"><span class="cover" id="storyCover"></span></span>
-    <svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/><path d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/></svg>
+  <div class="story-top"><div class="picture" id="storyPicture"></div><svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/><path d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/></svg></div>
+  <div class="story-body">
+    <h2 id="storyName"></h2>
+    <div id="storyBody"></div>
   </div>
-  <div class="story-body" id="storyBody"></div>
 </div>
 
 <!-- Player page -->
@@ -689,7 +711,7 @@
     <span class="time-end" id="totalTime">0:00</span>
   </div>
   <div class="player-ground">
-    <svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/><path d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/></svg>
+    <svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 12C160 18 330 32 560 32H1080C1290 32 1430 16 1600 6V56H0Z"/><path d="M0 12C160 18 330 32 560 32H1080C1290 32 1430 16 1600 6V56H0Z"/></svg>
     <h2 id="playerPageTitle"></h2>
     <div class="transport">
       <button class="skip" id="backBtn" aria-label="15 sekuntia taaksepäin"><svg class="i" aria-hidden="true"><use href="#i-back15"/></svg></button>
@@ -709,7 +731,7 @@
 
 <!-- Reading page -->
 <div class="layer reader" id="readOverlay" role="dialog" aria-modal="true" aria-labelledby="readTitle" tabindex="-1" hidden>
-  <div class="read-picture" id="readPicture"></div>
+  <div class="picture" id="readPicture"></div>
   <article class="read-column" id="readColumn">
     <h2 class="read-title" id="readTitle"></h2>
     <div class="read-body" id="readBody"></div>
@@ -795,6 +817,11 @@
       <div class="char-count"><span id="charCount">0</span> merkkiä</div>
     </div>
     <div class="field">
+      <span class="field-name">Unisatu vai päiväsatu?</span>
+      <div id="formType"></div>
+      <p class="hint" style="margin:10px 0 0">Jos et valitse, sovellus päättelee sen tekstistä.</p>
+    </div>
+    <div class="field">
       <button class="btn-secondary" id="insertImageBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Lisää kuva</button>
       <input type="file" id="imageFileInput" accept="image/*" hidden>
     </div>
@@ -802,6 +829,7 @@
     <div class="stack">
       <button class="btn-primary" id="saveTextBtn">Tallenna satu</button>
       <button class="btn-secondary" id="generateBtn"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Tallenna ja luo äänikirja</button>
+      <button class="text-btn danger" id="deleteDraftBtn" data-action="delete" hidden><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Poista keskeneräinen satu</button>
     </div>
     <div class="progress-note" id="progressNote" role="status" hidden></div>
   </div>
@@ -961,7 +989,7 @@ import {
   function showAuthGate(){
     closePlayer();
     dropLayers(0);
-    currentStories = [];
+    currentStories = draftStories = [];
     libraryState = "loading";
     if (currentTab !== "home") showTab("home");
     $("authGate").dataset.state = "signin";
@@ -1275,6 +1303,10 @@ import {
     editingId = story.id;
     pendingImages = {};
     setAddModalMode(true);
+    formType = story.type || null;
+    showFormType(formType || (isDraft(story) ? null : typeOf(story)));
+    document.getElementById("deleteDraftBtn").hidden = !isDraft(story);
+    document.getElementById("deleteDraftBtn").dataset.id = story.id;
     document.getElementById("titleInput").value = story.title;
     const ta = document.getElementById("textInput");
     ta.value = tokenizeImagesForEdit(story.text);
@@ -1606,6 +1638,16 @@ import {
     return !!(main && main.in === "snow") || countHits(words, RE_SNOW) * 3 + Math.min(3, countHits(words, RE_FLAKES)) - countHits(words, RE_SUMMER) * 4 > 4;
   }
 
+  // Bedtime stories wind down: words for sleep and evening gather towards the end.
+  // Used until someone picks the type of the story by hand.
+  const RE_SLEEP = word("nukah|nukku|nukut|nuku(?= )|une(?:en|n|t|sta|lias)|unta(?= )|uni(?= |se|sa|ne|hiek)|haukot|pyjama|iltapala|iltasatu|unisatu|hyvää yötä|yöpuu|peitto|peiton|peittel|tyyny|silmäluom|tuutu|kehtolaul|hyssyn|väsy|hämär");
+  const RE_EVENING = word("ilta|illa(?:n|lla|ksi)?(?= )|yö(?:n|llä|tä|stä)?(?= )|yötaiv|kuu(?:n|ta)?(?= )|täh(?:ti|de|te)|aurinko (?:[^ ]+ ){0,3}(?:laske|laski|painu)");
+  function guessType(words){
+    const end = words.slice(-Math.max(900, words.length / 4));
+    const score = countHits(end, RE_SLEEP) * 3 + Math.min(4, countHits(end, RE_EVENING)) + Math.min(5, countHits(words, RE_SLEEP));
+    return score >= 5 ? "night" : "day";
+  }
+
   // Same story, same picture every time
   function seeded(text){
     let h = 2166136261;
@@ -1712,7 +1754,7 @@ import {
       const dots = land === "snow" ? ["#fff"] : night ? [pal.k[0]] : ["#fff", pal.v, pal.s[3]];
       for (let i = 0; i < 7; i++) s += oval((8 + rnd() * 184).toFixed(0), (243 + rnd() * 9).toFixed(0), 2.4, 2.4, dots[i % dots.length]);
     }
-    return { svg: `<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`, ink: pal.t, base: pal.s[0], glow: pal.s[2] };
+    return { svg: `<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`, ink: pal.t, base: pal.s[0] };
   }
 
   // ---------- Kept on this device ----------
@@ -1729,25 +1771,30 @@ import {
   let durations = store.get("durations", {});      // story id -> seconds, learned when a story is played
 
   // ---------- State ----------
-  let currentStories = [];
+  let currentStories = [];                         // finished stories, shown to everyone
+  let draftStories = [];                           // only a title so far: listed for grown-ups
   let libraryState = "loading", libraryError = "";  // loading | ready | error
   let currentPlayingId = null;
   let voicesCache = [];
-  const storyById = (id) => currentStories.find((s) => s.id === id);
+  const storyById = (id) => currentStories.find((s) => s.id === id) || draftStories.find((s) => s.id === id);
 
   // What the views need to know about a story, worked out once
   const infoCache = new Map();
   function storyInfo(story){
-    const text = story.text || "", stamp = [story.updatedAt, story.title, text.length].join("|");
+    const text = story.text || "", stamp = [story.updatedAt, story.title, text.length, story.type].join("|");
     let info = infoCache.get(story.id);
     if (!info || info.stamp !== stamp){
       const plain = stripImagesForSnippet(text), picture = text.match(IMG_MD_RE);
       info = { stamp, plain, words: flatten(plain), photo: picture ? picture[1] : null, minutes: Math.max(1, Math.round(plain.length / 900)) };
       info.topics = findTopics(story.title, info.words);
+      info.type = story.type || guessType(info.words);
       infoCache.set(story.id, info);
     }
     return info;
   }
+  const typeOf = (story) => storyInfo(story).type;                                   // "night" or "day"
+  const isDraft = (story) => !story.audioUrl && storyInfo(story).plain.length < 300;      // a real story is far longer
+  const isEvening = () => { const h = new Date().getHours(); return h >= 17 || h < 5; };
   function minutesOf(story){
     const known = story.audioUrl && durations[story.id];
     return known ? Math.max(1, Math.round(known / 60)) : storyInfo(story).minutes;
@@ -1765,15 +1812,16 @@ import {
     if (info.cover) return info.cover;
     const title = `<span class="cover-title">${escapeHtml(story.title)}</span>`;
     if (info.photo){
-      const pal = PALETTES.day[Math.floor(seeded(story.id)() * PALETTES.day.length)], fit = fitTitle(story.title, 27);
-      const edge = "M0 26C46 2 84 34 128 20S182 6 200 16V110H0Z";
+      // Night colours for bedtime stories, bright ones for the day
+      const pals = PALETTES[info.type], pal = pals[Math.floor(seeded(story.id)() * pals.length)], fit = fitTitle(story.title, 25);
+      const edge = "M0 24C46 2 84 32 128 18S182 5 200 14V94H0Z";
       info.cover = {
-        photo: true, base: pal.s[0], glow: pal.s[2], ink: pal.t, fit: fit.size,
-        html: `<img src="${escapeAttr(info.photo)}" alt="" decoding="async"><svg class="cover-hill" viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="${edge}" fill="#0b1030" opacity=".18" transform="translate(0 -5)"/><path d="${edge}" fill="${pal.s[0]}"/></svg>${title}`
+        photo: true, base: pal.s[0], ink: pal.t, fit: fit.size,
+        html: `<img src="${escapeAttr(info.photo)}" alt="" decoding="async"><svg class="cover-hill" viewBox="0 0 200 94" preserveAspectRatio="none" aria-hidden="true"><path d="${edge}" fill="#0b1030" opacity=".18" transform="translate(0 -5)"/><path d="${edge}" fill="${pal.s[0]}"/></svg>${title}`
       };
     } else {
       const fit = fitTitle(story.title, 46), drawn = drawCover(story, fit);
-      info.cover = { photo: false, base: drawn.base, glow: drawn.glow, ink: drawn.ink, fit: fit.size, html: drawn.svg + title };
+      info.cover = { photo: false, base: drawn.base, ink: drawn.ink, fit: fit.size, html: drawn.svg + title };
     }
     return info.cover;
   }
@@ -1786,9 +1834,13 @@ import {
     el.style.setProperty("--cover-ink", cover.ink);
     el.style.setProperty("--fit", cover.fit + "cqw");
     el.innerHTML = cover.html;
-    const img = el.querySelector("img");
-    if (img) img.addEventListener("error", () => {      // picture gone: draw a cover instead
-      const info = storyInfo(story);
+    const img = el.querySelector("img"), info = storyInfo(story);
+    if (!img) return;
+    img.addEventListener("load", () => {
+      info.ratio = img.naturalWidth / img.naturalHeight;
+      el.classList.toggle("tall", info.ratio < .9);     // an upright picture fills the cover down to the title
+    }, { once:true });
+    img.addEventListener("error", () => {                // picture gone: draw a cover instead
       info.photo = info.cover = null;
       paintCover(el);
     }, { once:true });
@@ -1804,12 +1856,15 @@ import {
   function showCover(el, story){ el.dataset.cover = story.id; paintCover(el); }
 
   // ---------- Books and shelves ----------
+  const TYPES = { night:{ one:"Unisatu", many:"Unisadut", face:"moon" }, day:{ one:"Päiväsatu", many:"Päiväsadut", face:"sun" } };
+  const face = (type) => `<svg class="face" viewBox="0 0 100 100" aria-hidden="true">${type === "night" ? '<circle cx="50" cy="50" r="49" fill="#35488f"/>' : ""}<use href="#${TYPES[type].face}"/></svg>`;
+  const typeFace = (story) => face(typeOf(story));
   function bookTag(story){
     const p = story.audioUrl && positions[story.id];
-    return icon(story.audioUrl ? "headphones" : "book") + (p ? `${minutesLeft(p)} min jäljellä` : `${minutesOf(story)} min`) + (favorites.includes(story.id) ? icon("heart", "i-solid i-heart") : "");
+    return typeFace(story) + (p ? `${minutesLeft(p)} min jäljellä` : `${minutesOf(story)} min`) + (story.audioUrl ? icon("headphones") : "") + (favorites.includes(story.id) ? icon("heart", "i-solid i-heart") : "");
   }
   function bookHtml(story){
-    const label = `${story.title}. ${story.audioUrl ? "Kuunneltava" : "Luettava"} satu, ${minutesOf(story)} min.`;
+    const label = `${story.title}. ${TYPES[typeOf(story)].one}, ${minutesOf(story)} min${story.audioUrl ? ", voi kuunnella" : ""}.`;
     return `<button class="book" data-action="open" data-id="${escapeAttr(story.id)}" aria-label="${escapeAttr(label)}"><span class="volume">${coverTag(story)}</span><span class="book-tag">${bookTag(story)}</span></button>`;
   }
   function refreshTags(id){
@@ -1820,27 +1875,26 @@ import {
   function shelfHtml(shelf){
     const more = shelf.items.length > SHELF_MAX && shelf.show ? `<button class="link-btn" data-action="show-all" data-show="${shelf.show}">Näytä kaikki</button>` : "";
     const arrows = shelf.items.length > 5 ? `<div class="shelf-arrows"><button class="icon-btn" data-action="scroll-left" aria-label="Edelliset">${icon("left")}</button><button class="icon-btn" data-action="scroll-right" aria-label="Seuraavat">${icon("right")}</button></div>` : "";
-    return `<section class="shelf"><div class="shelf-head"><h2>${escapeHtml(shelf.title)}</h2><div class="shelf-more">${more}${arrows}</div></div><div class="shelf-row"><div class="shelf-board">${shelf.items.slice(0, SHELF_MAX).map(bookHtml).join("")}</div></div></section>`;
+    return `<section class="shelf"><div class="shelf-head"><h2>${shelf.type ? face(shelf.type) : ""}${escapeHtml(shelf.title)}</h2><div class="shelf-more">${more}${arrows}</div></div><div class="shelf-row"><div class="shelf-board">${shelf.items.slice(0, SHELF_MAX).map(bookHtml).join("")}</div></div></section>`;
   }
   // Stories where the topic plays a real part
   const hasTopic = (story, ids) => storyInfo(story).topics.some((x) => ids.includes(x.topic.id) && (x.inTitle || x.n > 2));
 
   function buildShelves(heroId){
     const all = currentStories, shelves = [];
-    const add = (title, items, show, least) => {
+    const add = (title, items, show, least, type) => {
       const key = items.map((s) => s.id).join();
-      if (items.length >= (least || 1) && !shelves.some((s) => s.key === key)) shelves.push({ title, items, show, key });
+      if (items.length >= (least || 1) && !shelves.some((s) => s.key === key)) shelves.push({ title, items, show, key, type });
     };
     add("Jäi kesken", unfinishedStories().filter((s) => s.id !== heroId));
-    add(all.length > SHELF_MAX ? "Uusimmat sadut" : "Kaikki sadut", all, "all");
+    // Bedtime stories come first in the evening, daytime stories during the day
+    for (const type of isEvening() ? ["night", "day"] : ["day", "night"]) add(TYPES[type].many, all.filter((s) => typeOf(s) === type), type, 1, type);
     if (all.length < 5) return shelves;
     const some = (title, items, show, least) => { if (items.length < all.length) add(title, items, show, least); };
     some("Kuunneltavat sadut", all.filter((s) => s.audioUrl), "audio", 2);
     TOPICS.filter((t) => t.cast).map((t) => ({ t, items: all.filter((s) => hasTopic(s, [t.id])) }))
-      .sort((a, b) => b.items.length - a.items.length).slice(0, 4)
+      .sort((a, b) => b.items.length - a.items.length).slice(0, 3)
       .forEach(({ t, items }) => some(`${t.label} ja kaverit`, items, t.id, 2));
-    some("Lyhyet sadut", all.filter((s) => minutesOf(s) <= 3), "short", 3);
-    some("Pitkät sadut", all.filter((s) => minutesOf(s) >= 6), "long", 3);
     return shelves;
   }
 
@@ -1849,11 +1903,13 @@ import {
   const letteringReady = document.fonts ? Promise.race([document.fonts.load("400 20px 'Londrina Solid'").catch(() => {}), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
   async function refreshLibrary(){
     try {
-      currentStories = await getAllStoriesFromDb();
+      const all = await getAllStoriesFromDb();
       await letteringReady;
+      currentStories = all.filter((s) => !isDraft(s));
+      draftStories = all.filter(isDraft);
       libraryState = "ready";
     } catch (err){
-      currentStories = [];
+      currentStories = draftStories = [];
       libraryState = "error";
       libraryError = err.message;
     }
@@ -1865,6 +1921,16 @@ import {
     renderHome();
     if (currentTab === "search") renderSearch();
     if (currentTab === "shelf") renderOwnShelf();
+    renderDrafts();
+  }
+
+  // Stories that are still waiting for their text. Children do not see these.
+  function renderDrafts(){
+    $("draftSection").hidden = !canEdit || !draftStories.length;
+    $("draftList").innerHTML = draftStories.map((s) => {
+      const n = storyInfo(s).plain.length;
+      return `<button class="row-btn" data-action="edit" data-id="${escapeAttr(s.id)}">${icon("pencil")}<span><b>${escapeHtml(s.title)}</b><small>${n > 1 ? `${n} merkkiä kirjoitettu` : "Odottaa tekstiä"}</small></span></button>`;
+    }).join("");
   }
 
   // The story on the hill: the one left in the middle, or else a new one every day
@@ -1872,17 +1938,17 @@ import {
     const going = unfinishedStories()[0];
     if (going) return { story: going, label: "Jatka tästä", going: true };
     const now = new Date(), day = Math.floor((now - now.getTimezoneOffset() * 60000) / 864e5);
-    const winter = document.documentElement.dataset.season === "winter";
-    const oldestFirst = [...currentStories].reverse(), inSeason = oldestFirst.filter((s) => winter || !isWinterStory(storyInfo(s)));
-    const pool = inSeason.length ? inSeason : oldestFirst;
-    return { story: pool[day % pool.length], label: now.getHours() >= 17 || now.getHours() < 5 ? "Illan satu" : "Päivän satu" };
+    const winter = document.documentElement.dataset.season === "winter", type = isEvening() ? "night" : "day";
+    let pool = [...currentStories].reverse();
+    for (const fits of [(s) => winter || !isWinterStory(storyInfo(s)), (s) => typeOf(s) === type]) if (pool.some(fits)) pool = pool.filter(fits);
+    return { story: pool[day % pool.length], label: isEvening() ? "Illan satu" : "Päivän satu" };
   }
 
   let homeKey = null;                               // what the home view shows now; it is redrawn only when that changes
   function renderHome(){
     const empty = $("emptyState"), lib = $("library"), book = $("heroBook");
     const hero = currentStories.length ? pickHero() : null;
-    const key = [libraryState, canEdit, hero && hero.story.id + hero.label, unfinishedStories().map((s) => s.id).join()].join("|");
+    const key = [libraryState, canEdit, isEvening(), hero && hero.story.id + hero.label, unfinishedStories().map((s) => s.id).join()].join("|");
     if (key === homeKey) return;
     homeKey = key;
 
@@ -1927,9 +1993,10 @@ import {
   // ---------- Search ----------
   const FILTERS = [
     { id:"all", label:"Kaikki", test:() => true },
+    { id:"night", label:"Unisadut", test:(s) => typeOf(s) === "night" },
+    { id:"day", label:"Päiväsadut", test:(s) => typeOf(s) === "day" },
     { id:"audio", label:"Kuunneltavat", test:(s) => !!s.audioUrl },
-    { id:"short", label:"Lyhyet", test:(s) => minutesOf(s) <= 3 },
-    { id:"long", label:"Pitkät", test:(s) => minutesOf(s) >= 6 }
+    { id:"short", label:"Lyhyet", test:(s) => minutesOf(s) <= 3 }
   ];
   let searchFilter = "all", searchTopic = null;
 
@@ -1955,11 +2022,12 @@ import {
     const tokens = flatten($("searchInput").value).trim().split(" ").filter(Boolean);
     const filter = FILTERS.find((f) => f.id === searchFilter);
     const ids = searchTopic && TOPICS.filter((t) => t.id === searchTopic || t.kind === searchTopic).map((t) => t.id);
-    return currentStories.filter((s) => {
+    const inTitle = (s) => tokens.every((t) => s.title.toLowerCase().includes(t));
+    const found = currentStories.filter((s) => {
       if (!filter.test(s) || (ids && !hasTopic(s, ids))) return false;
-      const text = tokens.length ? flatten(s.title) + storyInfo(s).words : "";
-      return tokens.every((t) => text.includes(" " + t));
+      return inTitle(s) || tokens.every((t) => storyInfo(s).words.includes(" " + t));
     });
+    return tokens.length ? found.sort((a, b) => inTitle(b) - inTitle(a)) : found;      // names first, then words in the text
   }
   function renderSearch(){
     const groups = topicGroups();
@@ -2013,32 +2081,65 @@ import {
 
   // ---------- Story page ----------
   let pageStoryId = null;
+  // The story's own first picture, or a wide version of the drawn cover
+  function showPicture(box, story){
+    const info = storyInfo(story);
+    box.classList.toggle("photo", !!info.photo);
+    if (info.photo){
+      box.innerHTML = `<img src="${escapeAttr(info.photo)}" alt=""${info.ratio ? ` style="aspect-ratio:${info.ratio.toFixed(3)}"` : ""}>`;
+      box.firstChild.addEventListener("error", () => { info.photo = info.cover = null; showPicture(box, story); }, { once:true });
+    } else {
+      const drawn = drawCover(story, { size: 42, lines: 1 });
+      box.style.setProperty("--base", drawn.base);
+      box.innerHTML = drawn.svg;
+    }
+  }
+  // Large headings shrink when a long Finnish word would not fit on the screen
+  function setHeading(el, title){
+    el.textContent = title;
+    el.style.setProperty("--longest", Math.max(...title.trim().split(/\s+/).map(em)).toFixed(2));
+  }
   function openStoryPage(story){
     pageStoryId = story.id;
+    showPicture($("storyPicture"), story);
     renderStoryPage();
     openLayer($("storyPage"));
   }
   function renderStoryPage(){
     const s = storyById(pageStoryId);
     if (!s) return;
-    const id = escapeAttr(s.id), p = s.audioUrl && positions[s.id], plain = storyInfo(s).plain;
-    const teaser = plain.length > 260 ? plain.slice(0, 260).replace(/\s+\S*$/, "") + "…" : plain;
-    $("storyName").textContent = s.title;
-    showCover($("storyCover"), s);
-    $("storyTop").style.setProperty("--glow", makeCover(s).glow);
+    const id = escapeAttr(s.id), p = s.audioUrl && positions[s.id], plain = storyInfo(s).plain, type = typeOf(s);
+    const teaser = plain.length > 260 ? plain.slice(0, 260).replace(/\s+\S*$/, "").replace(/[\s.,;:!?–-]+$/, "") + "…" : plain;
+    setHeading($("storyName"), s.title);
     syncHearts();
     $("storyBody").innerHTML = `
-      <p class="story-meta">${icon(s.audioUrl ? "headphones" : "book")}${p ? `${minutesLeft(p)} min jäljellä` : `${s.audioUrl ? "Kuunneltava" : "Luettava"} satu, ${minutesOf(s)} min`}</p>
+      <p class="story-meta">${face(type)}${TYPES[type].one}, ${p ? `${minutesLeft(p)} min jäljellä` : `${minutesOf(s)} min`}</p>
       <div class="story-actions">${s.audioUrl
         ? `<button class="btn-primary" data-action="play" data-id="${id}">${icon("play")}Kuuntele</button><button class="btn-secondary" data-action="read" data-id="${id}">${icon("book")}Lue</button>`
         : `<button class="btn-primary" data-action="read" data-id="${id}">${icon("book")}Lue satu</button>`}</div>
       <p class="story-teaser">${escapeHtml(teaser)}</p>
-      ${canEdit ? `<div class="grown-ups"><h3>Aikuisille</h3><div>
-        <button class="text-btn" data-action="edit" data-id="${id}">${icon("pencil")}Muokkaa</button>
+      ${canEdit ? `<div class="grown-ups"><h3>Aikuisille</h3>
+        ${typeChoice(type, `data-action="set-type" data-id="${id}"`)}
+        ${s.type ? "" : `<p class="hint">Tyyppi on päätelty tekstistä. Vaihda, jos se meni väärin.</p>`}
+        <div class="text-btns"><button class="text-btn" data-action="edit" data-id="${id}">${icon("pencil")}Muokkaa</button>
         ${s.audioUrl ? "" : `<button class="text-btn" data-action="narrate" data-id="${id}">${icon("mic")}<span>Luo äänikirja</span></button>`}
         <button class="text-btn danger" data-action="delete" data-id="${id}">${icon("trash")}Poista</button></div></div>` : ""}`;
   }
+  const typeChoice = (type, attrs) => `<div class="type-choice" role="group" aria-label="Sadun tyyppi">${Object.keys(TYPES).map((t) => `<button type="button" ${attrs} data-type="${t}" aria-pressed="${t === type}">${face(t)}${TYPES[t].one}</button>`).join("")}</div>`;
+  async function setType(id, type){
+    const story = storyById(id);
+    if (!story || story.type === type) return;
+    try {
+      await setDoc(doc(db, "stories", id), { type }, { merge: true });      // touches nothing else in the story
+      await refreshLibrary();
+      renderStoryPage();
+      showToast(type === "night" ? "Satu on nyt unisatujen hyllyssä" : "Satu on nyt päiväsatujen hyllyssä");
+    } catch (err){
+      showToast("Virhe tallennuksessa: " + err.message, true);
+    }
+  }
 
+  const typeField = (type) => type ? { type } : {};       // stored only once someone has chosen it
   async function generateAudioForStory(id, btnEl){
     const story = storyById(id);
     if (!story) return;
@@ -2054,7 +2155,7 @@ import {
     try {
       const blob = await generateAudio(stripImagesForAudio(story.text), settings);
       const audioUrl = await uploadAudioForStory(id, blob);
-      await saveStoryDoc(id, { title: story.title, text: story.text, audioUrl, createdAt: story.createdAt, updatedAt: Date.now() });
+      await saveStoryDoc(id, { title: story.title, text: story.text, audioUrl, createdAt: story.createdAt, updatedAt: Date.now(), ...typeField(story.type) });
       await refreshLibrary();
       if (pageStoryId === id) renderStoryPage();
       showToast("Äänikirja luotu!");
@@ -2082,9 +2183,12 @@ import {
         await deleteStoryDoc(id);
         if (currentPlayingId === id) closePlayer();
         closeLayer($("storyPage"));
+        closeLayer($("addOverlay"));
         await refreshLibrary();
       }
     }
+    else if (action === "set-type") await setType(id, btn.dataset.type);
+    else if (action === "form-type"){ formType = btn.dataset.type; showFormType(formType); }
     else if (action === "add") $("addStoryBtn").click();
     else if (action === "reload"){ libraryState = "loading"; renderHome(); await refreshLibrary(); }
     else if (action === "show-all") showAll(btn.dataset.show);
@@ -2336,19 +2440,16 @@ import {
   function openReadView(story){
     readStoryId = story.id;
     const info = storyInfo(story);
-    $("readTitle").textContent = story.title;
-    $("readTitle").style.setProperty("--longest", Math.max(...story.title.trim().split(/\s+/).map(em)).toFixed(2));
+    setHeading($("readTitle"), story.title);
     $("readBody").innerHTML = formatStoryText(story.text || "");
     const last = $("readBody").querySelector("p:last-of-type");
     if (last && /^sen pituinen se[.!]?$/i.test(last.textContent.trim())) last.classList.add("the-end");
-    // Stories with pictures of their own do not need a drawn one on top
-    $("readPicture").hidden = !!info.photo;
-    $("readColumn").classList.toggle("no-picture", !!info.photo);
-    if (!info.photo){
-      const drawn = drawCover(story, { size: 42, lines: 1 });
-      $("readPicture").style.setProperty("--base", drawn.base);
-      $("readPicture").innerHTML = drawn.svg + document.querySelector(".front").outerHTML;
-    }
+    // A picture at the very beginning opens the story, above the name. Others stay where they are in the text.
+    const first = $("readBody").firstElementChild, opens = first && first.tagName === "IMG";
+    if (opens) first.remove();
+    $("readPicture").hidden = !!info.photo && !opens;
+    $("readColumn").classList.toggle("no-picture", !!info.photo && !opens);
+    if (!$("readPicture").hidden) showPicture($("readPicture"), story);
     applyReadSize();
     syncReadListen();
     openLayer($("readOverlay"));
@@ -2577,8 +2678,15 @@ import {
   textInput.addEventListener("input", () => {
     document.getElementById("charCount").textContent = textInput.value.length;
   });
+  let formType = null;                             // null until someone chooses
+  function showFormType(type){
+    document.getElementById("formType").innerHTML = typeChoice(type, 'data-action="form-type"');
+  }
   document.getElementById("addStoryBtn").addEventListener("click", () => {
     editingId = null;
+    formType = null;
+    showFormType(null);
+    document.getElementById("deleteDraftBtn").hidden = true;
     pendingImages = {};
     setAddModalMode(false);
     document.getElementById("titleInput").value = "";
@@ -2617,24 +2725,24 @@ import {
     const title = document.getElementById("titleInput").value.trim();
     const rawText = textInput.value.trim();
     if (!title){ showToast("Anna sadulle nimi", true); return; }
-    if (!rawText){ showToast("Tarina on tyhjä", true); return; }
     const btn = document.getElementById("saveTextBtn");
     btn.disabled = true;
     try {
       const id = editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
       const text = await resolveImageTokens(rawText, id);
-      const existing = editingId ? currentStories.find(s => s.id === editingId) : null;
+      const existing = editingId ? storyById(editingId) : null;
       await saveStoryDoc(id, {
         title,
         text,
         audioUrl: existing ? (existing.audioUrl || null) : null,
         createdAt: existing ? existing.createdAt : Date.now(),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        ...typeField(formType)
       });
       closeLayer(addOverlay);
       await refreshLibrary();
       renderStoryPage();
-      showToast(editingId ? "Muutokset tallennettu" : "Satu tallennettu");
+      showToast(draftStories.some(s => s.id === id) ? "Tallennettu keskeneräisiin" : editingId ? "Muutokset tallennettu" : "Satu tallennettu");
     } catch (err){
       showToast("Virhe tallennuksessa: " + err.message, true);
     } finally {
@@ -2661,7 +2769,7 @@ import {
     try {
       const id = editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
       const text = await resolveImageTokens(rawText, id);
-      const existing = editingId ? currentStories.find(s => s.id === editingId) : null;
+      const existing = editingId ? storyById(editingId) : null;
       const blob = await generateAudio(stripImagesForAudio(text), settings, (i, n) => {
         progressNote.textContent = `Luodaan äänikirjaa... (${i}/${n})`;
       });
@@ -2671,7 +2779,8 @@ import {
         text,
         audioUrl,
         createdAt: existing ? existing.createdAt : Date.now(),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        ...typeField(formType)
       });
       closeLayer(addOverlay);
       await refreshLibrary();
