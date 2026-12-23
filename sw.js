@@ -3,10 +3,11 @@
 //   STORIES pictures and audio of downloaded stories. The page fills it (see "Stories kept on this device" in index.html).
 //   SOUNDS  background sounds that have been played on this device
 // Change the number in SHELL when a file in FILES changes. The page itself is always fetched fresh when there is a network.
-const SHELL = "satukirjasto-v5", STORIES = "satukirjasto-ladatut", SOUNDS = "satukirjasto-aanet";
+const SHELL = "satukirjasto-v6", STORIES = "satukirjasto-ladatut", SOUNDS = "satukirjasto-aanet";
 const FILES = [
   "./", "./manifest.json", "./icon-192.png", "./icon-512.png",
-  "./fonts/londrina-solid-400.woff2", "./fonts/londrina-solid-900.woff2", "./fonts/andika-400.woff2", "./fonts/andika-700.woff2"
+  "./fonts/londrina-solid-400.woff2", "./fonts/londrina-solid-900.woff2", "./fonts/andika-400.woff2", "./fonts/andika-700.woff2",
+  "./valmiit/book-dash.png"
 ];
 const HOME = new URL("./", self.location.href).pathname;
 
@@ -38,6 +39,7 @@ self.addEventListener("fetch", (event) => {
   else if (url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/")) event.respondWith(storeFirst(request, SHELL));
   else if (url.origin !== self.location.origin || !url.pathname.startsWith(HOME)) return;
   else if (/\/aanet\/[^/]+\.mp3$/.test(url.pathname)){ if (!url.search) event.respondWith(sound(event, url)); }
+  else if (/\/valmiit\/[^/]+\//.test(url.pathname)) return;             // pictures of ready-made stories: only needed while a story is being chosen
   else if (/\/fonts\/[^/]+\.woff2$/.test(url.pathname)) event.respondWith(storeFirst(request, SHELL));
   else if (request.mode === "navigate"){ if (url.pathname === HOME || url.pathname === HOME + "index.html") event.respondWith(page(event)); }
   else event.respondWith(networkFirst(request));

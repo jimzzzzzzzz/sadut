@@ -534,6 +534,24 @@
   .kept-item .icon-btn{background:none;box-shadow:none;}
   #keepProgress{margin-bottom:18px;}
 
+  /* ---------- Ready-made stories ---------- */
+  .ready-list{display:grid;gap:26px;margin:4px 0 26px;}
+  .ready-item{display:grid;grid-template-columns:96px 1fr;gap:4px 16px;}
+  .ready-item > img{width:96px;height:96px;border-radius:16px;object-fit:cover;background:var(--panel);}
+  .ready-item h3{font-family:var(--font-display);font-weight:400;font-size:1.45rem;line-height:1.12;}
+  .ready-item p{font-size:.98rem;line-height:1.4;}
+  .ready-item .ready-type{display:flex;align-items:center;gap:7px;margin:3px 0 4px;color:var(--muted);}
+  .ready-type .face{width:22px;height:22px;}
+  .ready-do{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:22px;min-height:52px;}
+  .ready-do .btn-primary{width:auto;min-height:48px;padding:8px 20px 9px 16px;font-size:1.25rem;gap:7px;}
+  .ready-do .ok{display:inline-flex;align-items:center;gap:8px;}
+  .ready-do .ok .i{padding:3px;border-radius:50%;background:#2c7a57;color:#fff;stroke-width:3;}
+  .ready-do .progress{flex:1;}
+  .ready-source{margin:22px 0 0;}
+  .credit{display:flex;align-items:flex-start;gap:14px;margin-top:34px;color:var(--muted);font-size:.92rem;line-height:1.5;}
+  .credit img{flex:none;width:64px;height:32px;margin-top:3px;}
+  .credit a{color:var(--ink);}
+
   .toast{
     position:fixed;z-index:100;left:50%;bottom:calc(var(--bar) + 34px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:max-content;max-width:88%;padding:13px 22px;border-radius:22px;background:var(--ink);color:var(--ground);text-align:center;box-shadow:0 8px 24px var(--shade);
@@ -744,6 +762,7 @@
     <div class="page-head scene"><h1>Aikuisille</h1><svg class="front" viewBox="0 0 1600 56" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1030" opacity=".13" transform="translate(0 -5)" d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/><path d="M0 32C240 6 500 6 800 24s540 22 800-2V56H0Z"/></svg></div>
     <div class="rows">
       <button class="row-btn main" id="addStoryBtn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span><b>Uusi satu</b><small>Liitä teksti ja kuvat. Voit luoda myös äänikirjan.</small></span></button>
+      <button class="row-btn" id="readyBtn" data-action="ready"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span><b>Valmiit sadut</b><small id="readySummary"></small></span></button>
       <button class="row-btn" data-action="sounds"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg><span><b>Taustaäänet</b><small>Lisää omaa musiikkia ja muita ääniä</small></span></button>
       <button class="row-btn" id="keepBtn"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><b>Ladatut sadut</b><small id="keepSummary">Sadut toimivat ladattuina ilman nettiä</small></span></button>
       <button class="row-btn" id="settingsBtn"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span><b>Lukijan ääni</b><small>ElevenLabs-avain, ääni ja laatu</small></span></button>
@@ -853,6 +872,7 @@
   <article class="read-column" id="readColumn">
     <h2 class="read-title" id="readTitle"></h2>
     <div class="read-body" id="readBody"></div>
+    <div id="readCredit"></div>
   </article>
   <div class="read-bar">
     <button data-close aria-label="Sulje satu"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg><span>Sulje</span></button>
@@ -923,6 +943,17 @@
     <div id="keepProgress" role="status" hidden></div>
     <div class="kept-list" id="keepList"></div>
     <button class="text-btn danger" id="dropAllBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Poista kaikki lataukset</button>
+  </div>
+</div>
+
+<!-- Ready-made stories -->
+<div class="overlay" id="readyOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="readyTitle" tabindex="-1">
+    <div class="modal-head"><h2 id="readyTitle">Valmiit sadut</h2><button class="icon-btn" data-close aria-label="Sulje"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="hint">Näissä on teksti ja kuvat valmiina. Lue satu ensin ja lisää se, jos pidät siitä. Lisättyä satua voit muokata kuten muitakin.</p>
+    <div class="ready-list" id="readyList"></div>
+    <button class="btn-secondary" id="readyAllBtn" data-action="add-ready-all" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Lisää kaikki</span></button>
+    <p class="hint ready-source">Sadut perustuvat <a href="https://bookdash.org/" target="_blank" rel="noopener">Book Dashin</a> avoimiin kuvakirjoihin. Tekijät näkyvät jokaisen sadun lopussa.</p>
   </div>
 </div>
 
@@ -1081,7 +1112,7 @@ import {
     if (layers.some((l) => l.el === el)) return;
     const layer = { el, onClose, opener: document.activeElement };
     layers.push(layer);
-    if (el.classList.contains("overlay")) el.style.zIndex = 50 + layers.length;      // the newest dialog is on top
+    if (layers.some((l) => l.el.classList.contains("overlay"))) el.style.zIndex = 50 + layers.length;      // a dialog, and what opens from it, is on top
     el.hidden = false;
     el.scrollTop = 0;
     syncLayers();
@@ -1093,6 +1124,7 @@ import {
       const { el, onClose, opener } = layers.pop();
       el.hidden = true;
       el.inert = false;
+      el.style.zIndex = "";
       syncLayers();
       if (onClose) onClose();
       const below = layers.length ? layerFocus(layers[layers.length - 1].el) : null;
@@ -1180,6 +1212,7 @@ import {
   function applyRoleUI(){
     $("settingsBtn").style.display = isAdmin ? "" : "none";
     $("addStoryBtn").style.display = canEdit ? "" : "none";
+    $("readyBtn").style.display = canEdit ? "" : "none";
     $("editHint").style.display = canEdit ? "" : "none";
     const who = currentUser || store.get("access", null) || {};
     $("signedInAs").textContent = who.displayName || who.email || "";
@@ -1297,8 +1330,8 @@ import {
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return new Blob([bytes], { type: mime });
   }
-  async function uploadStoryImage(storyId, imgId, dataUrl){
-    const blob = dataUrlToBlob(dataUrl);
+  const uploadStoryImage = (storyId, imgId, dataUrl) => uploadImageFile(storyId, imgId, dataUrlToBlob(dataUrl));
+  async function uploadImageFile(storyId, imgId, blob){
     const ext = blob.type === "image/png" ? "png" : (blob.type === "image/webp" ? "webp" : "jpg");
     const imgRef = ref(storage, `images/${storyId}/${imgId}.${ext}`);
     await uploadBytes(imgRef, blob, { contentType: blob.type });
@@ -1707,8 +1740,8 @@ import {
     { id:"konsta", cast:1, kind:"bear", who:1, h:115, label:"Konsta Karhu", re:word("konsta"), art:() => ART.bear() },
     { id:"eppe",   cast:1, kind:"dog", who:1, h:96,  label:"Eppe",         re:word("ep(?:pe|en)(?:n|ä|lle|ltä|llä|kin)?(?= )"), art:() => ART.dog({ fur:"#f6a9c0", ears:"#e0769a" }) },
     { id:"roni",   cast:1, kind:"mouse", who:1, h:105, label:"Roni Rotta",   re:word("roni(?:n|a|lle|lta|lla|kin)?(?= )"), art:() => ART.mouse() },
-    { id:"simo",   cast:1, solo:1, who:1, h:121, label:"Simo Saippua", re:word("saippua|simo(?:n|a|lle|lla)?(?= )"), art:() => ART.soap() },
-    { id:"henri",  cast:1, solo:1, who:1, h:124, label:"Henri Höyhen", re:word("höyhen|henri"), art:() => ART.feather() },
+    { id:"simo",   cast:1, solo:1, who:1, h:121, label:"Simo Saippua", re:word("simo(?:n|a|lle|lta|lla|kin)?(?= )"), art:() => ART.soap() },
+    { id:"henri",  cast:1, solo:1, who:1, h:124, label:"Henri Höyhen", re:word("henri(?:n|ä|a|lle|ltä|lta|llä|lla|kin)?(?= )"), art:() => ART.feather() },
     { id:"rabbit", who:1, h:134, label:"Puput",     re:word("pupu|jänis|jänik|jänö"), art:() => ART.rabbit({ shirt:"#4a9fd0" }) },
     { id:"dog",    who:1, h:96,  label:"Koirat",    re:word("koira|hauva"), art:() => ART.dog({ fur:"#fff6e6", ears:"#8a5a3c", patch:"#d9a066" }) },
     { id:"bear",   who:1, h:115, label:"Karhut",   re:word("karhu|nalle"), art:() => ART.bear({ fur:"#b07a4a", shirt:"#3f8f86" }) },
@@ -2109,6 +2142,7 @@ import {
     if (currentTab === "shelf") renderOwnShelf();
     renderDrafts();
     renderKeep();
+    renderReady();
     showOffline();
   }
 
@@ -2315,7 +2349,8 @@ import {
         ${s.type ? "" : `<p class="hint">Tyyppi on päätelty tekstistä. Vaihda, jos se meni väärin.</p>`}
         <div class="text-btns"><button class="text-btn" data-action="edit" data-id="${id}">${icon("pencil")}Muokkaa</button>
         ${s.audioUrl ? "" : `<button class="text-btn" data-action="narrate" data-id="${id}">${icon("mic")}<span>Luo äänikirja</span></button>`}
-        <button class="text-btn danger" data-action="delete" data-id="${id}">${icon("trash")}Poista</button></div></div>` : ""}`;
+        <button class="text-btn danger" data-action="delete" data-id="${id}">${icon("trash")}Poista</button></div></div>` : ""}
+      ${creditHtml(s.id, true)}`;
   }
   const typeChoice = (type, attrs) => `<div class="type-choice" role="group" aria-label="Sadun tyyppi">${Object.keys(TYPES).map((t) => `<button type="button" ${attrs} data-type="${t}" aria-pressed="${t === type}">${face(t)}${TYPES[t].one}</button>`).join("")}</div>`;
   async function setType(id, type){
@@ -2376,6 +2411,10 @@ import {
     else if (action === "sounds") openSounds();
     else if (action === "sound") pressSound(id);
     else if (action === "add-sound") pickSoundFile();
+    else if (action === "ready") openReady();
+    else if (action === "read-ready") readReady(id);
+    else if (action === "add-ready") addReady([id]);
+    else if (action === "add-ready-all") addReady(READY.map((r) => r.id));
     else if (action === "edit-sound") editSound(id);
     else if (action === "delete" && story){
       if (!needsNet() && confirm("Poistetaanko tämä satu pysyvästi?")){
@@ -2668,6 +2707,7 @@ import {
     $("readPicture").hidden = !!info.photo && !opens;
     $("readColumn").classList.toggle("no-picture", !!info.photo && !opens);
     if (!$("readPicture").hidden) showPicture($("readPicture"), story);
+    $("readCredit").innerHTML = creditHtml(story.id);
     applyReadSize();
     syncReadListen();
     openLayer($("readOverlay"));
@@ -3347,6 +3387,729 @@ import {
     }
   });
   const editSound = (id) => { const s = soundById(id); if (s) openSoundForm({ ...s, src: soundUrl(s) }); };
+
+  // ---------- Texts of the ready-made stories ----------
+  // [[01]] is the place of a picture: valmiit/<dir>/01.jpg. The first picture is also the cover.
+  const READY = [
+    { id:"valmis-hiiren-uusi-koti", dir:"hiiren-uusi-koti", title:"Hiiren uusi koti", type:"night",
+      about:"Hiiri kokeilee nukkumapaikkoja, kunnes löytää lämpimän kolon kirjahyllystä.",
+      source:"a-house-for-mouse", book:"A House for Mouse", who:[["teksti", "Michele Fry"], ["kuvat", "Amy Uzzell"], ["ulkoasu", "Jennifer Jacobs"]],
+      text:`[[01]]
+
+Ilta oli jo pimeä, ja sinisen mäen päällä näkyi pieni keltainen talo. Hiiri tipsutti polkua sitä kohti. Tip tap, tip tap.
+
+Vanhassa kolossa tuuli puhalsi aina varpaisiin. Siksi hiiri etsi uutta kotia.
+
+[[02]]
+
+Talon ovi oli raollaan. Hiiri työnsi sisään ensin viiksensä ja sitten koko kuononsa.
+
+"Tää näyttää kivalta talolta", hän kuiskasi.
+
+[[03]]
+
+Oven takana odotti iso musta kuono. Se kuului koiranpennulle.
+
+"Moi! Tuu nukkumaan mun viereen", sanoi koiranpentu.
+
+"Kiitos", sanoi hiiri.
+
+[[04]]
+
+Mutta koiranpentu juoksi unissaan. Tassut potkivat ja peitto hyppi, ja hiiri hyppi mukana. Hyps, hyps, hyps.
+
+Sinä yönä hiiren unet olivat pomppivia ja kuraisia.
+
+[[05]]
+
+Seuraavana iltana hiiri tapasi papukaijan, jonka pyrstö oli punainen, sininen ja vihreä.
+
+"Tuu nukkumaan mun viereen! Mun viereen!" sanoi papukaija.
+
+"Kiitos", sanoi hiiri.
+
+[[06]]
+
+Mutta papukaija jutteli unissaan. Kraa! Viidakko! Kraa! Banaani!
+
+Sinä yönä hiiren unet olivat meluisia ja villejä.
+
+[[07]]
+
+Kolmantena iltana hiiri painoi tassunsa lasiin. Lasin takana ui kultakala.
+
+"Tuu nukkumaan mun viereen", sanoi kultakala. Pulp.
+
+"Kiitos", sanoi hiiri.
+
+[[08]]
+
+Hiiri nukkui akvaarion reunalla, ja vesi läikkyi hänen varpailleen. Pulp, pulp, läiskis.
+
+Sinä yönä hiiren unet olivat kylmiä ja märkiä.
+
+[[09]]
+
+Aamulla hiiri ravisteli pisarat viiksistään.
+
+"Nyt mä etsin paikan, joka on lämmin ja kuiva", hän päätti ja vilisti seinän viertä eteenpäin. Tip tap, tip tap, tip tap!
+
+[[10]]
+
+Olohuoneessa paloi takkatuli. Hiiri istahti sohvan selkänojalle ja antoi lämmön kuivattaa turkkinsa. Tuli rätisi hiljaa.
+
+Täällä oli lämmintä. Täällä oli kuivaa. Mutta sohva oli ihan liian suuri yhdelle pienelle hiirelle.
+
+[[11]]
+
+Silloin hiiri näki kirjahyllyn. Kirjat seisoivat rivissä, paksut ja ohuet, ruudulliset ja kukalliset. Yksi punainen kirja nojasi vähän vinossa, ja sen takana oli kolo.
+
+Juuri hiiren kokoinen.
+
+[[12]]
+
+Hiiri kömpi koloon ja kiersi hännän ympärilleen. Takkatuli hehkui, ja vanhat kirjat tuoksuivat saduilta.
+
+"Tää on mun koti", hiiri mutisi ja haukotteli.
+
+Koiranpentu tuhisi korissaan. Papukaija painoi päänsä siiven alle. Kultakala leijui vedessä ihan paikallaan.
+
+Sinä yönä hiiren unet olivat lämpimiä ja pehmeitä. Niissä oli juustoa ja pieniä sydämiä, ja jostain hyvin kaukaa kuului vielä tip... tap... tip...
+
+Sen pituinen se.` },
+    { id:"valmis-unelias-laiskiainen", dir:"unelias-laiskiainen", title:"Unelias laiskiainen", type:"night",
+      about:"Laiskiainen etsii oksaa sängyksi, ja lopuksi koko puu nukkuu.",
+      source:"sleepy-mr-sloth", book:"Sleepy Mr Sloth", who:[["teksti", "Paul Kennedy"], ["kuvat", "Graham Paterson"], ["ulkoasu", "Nick Mulgrew"], ["toimitus", "Arthur Attwell"]],
+      text:`[[01]]
+
+Iltapäivä oli lämmin ja hiljainen. Ison kiven vieressä istui laiskiainen, ja laiskiaista väsytti.
+
+Hohhoijaa.
+
+"Mä tarvitsen hyvän oksan", hän sanoi. "Sellaisen, joka käy sängystä."
+
+[[02]]
+
+Laiskiainen veti yömyssyn päähänsä ja alkoi kiivetä puuhun. Hitaasti. Hyvin hitaasti. Ensin yksi käpälä, sitten toinen.
+
+"Mä oon aika hyvä kiipeämään", hän jutteli puulle. "Roikkuakin mä osaan. Mut kaikkein parhaiten mä osaan nukkua."
+
+[[03]]
+
+"Tää oksa näyttää ihanalta", laiskiainen sanoi. "Taidan nukkua tässä."
+
+Mutta kenen sarvet pilkistivät lehtien takaa?
+
+[[04]]
+
+Voi ei, laiskiainen! Siinähän syö kirahvi!
+
+Mums, mums. Kirahvi haukkasi silmät kiinni yhden lehden, toisen lehden ja vähän laiskiaisen mahakarvoja.
+
+"Anteeksi! Mä luulin sua puskaksi", kirahvi sanoi.
+
+"Ei se mitään", laiskiainen sanoi. Hohhoijaa. Ja hän kiipesi vähän ylemmäs.
+
+[[05]]
+
+"Tää oksa näyttää ihanalta", hän sanoi. "Taidan nukkua tässä."
+
+Mutta mikä siellä surisi?
+
+[[06]]
+
+Voi ei, laiskiainen! Siinähän on mehiläispesä!
+
+Bzzz, bzzz, bzzz. Mehiläiset lensivät ulos ja sisään, sisään ja ulos, eikä kukaan olisi saanut siinä unta.
+
+"Hyvää iltaa", laiskiainen sanoi mehiläisille kohteliaasti. Hohhoijaa. Ja hän kiipesi vähän ylemmäs.
+
+[[07]]
+
+"Tää oksa näyttää ihanalta", hän sanoi. "Taidan nukkua tässä."
+
+Mutta miksi oksalla oli häntä?
+
+[[08]]
+
+Voi ei, laiskiainen! Se ei ole oksa, se on käärme!
+
+Laiskiainen oli tarttunut vahingossa käärmeeseen, ja käärme säikähti niin, että suu jäi auki. Ssssiih!
+
+"Oi, anteeksi, käärme", laiskiainen sanoi ja päästi heti irti. "Mä luulin sua tosi sileäksi oksaksi." Hohhoijaa. Ja hän kiipesi vähän ylemmäs.
+
+[[09]]
+
+"Tää oksa näyttää ihanalta", hän sanoi. "Taidan nukkua tässä."
+
+Mutta kenen jalat seisoivat ylempänä?
+
+[[10]]
+
+Voi ei, laiskiainen! Siinähän laulaa iso lintu!
+
+Kraa, kraa, KRAA! Lintu lauloi iltalauluaan niin kovaa, että lehdet tärisivät.
+
+Laiskiainen painoi yömyssyn korvilleen.
+
+[[11]]
+
+"Kiipeä vielä yksi oksa", sanoi lintu.
+
+"Vielä yksi oksa", sanoivat käärme ja kirahvi. "Vielä yksi", surisivat mehiläiset.
+
+Ja laiskiainen kiipesi vielä yhden oksan. Se oli puun ylin oksa, ja se keinui tuulessa kuin kehto.
+
+Se oli juuri oikea.
+
+[[12]]
+
+Laiskiainen halasi oksaansa ja sulki silmänsä. Hohh... hoi...
+
+Kirahvi haukotteli. Käärme haukotteli. Lintu haukotteli nokka auki, eikä siitä lähtenyt yhtään ääntä. Mehiläiset lensivät pesäänsä yksi kerrallaan, bzz... bz... b...
+
+Koko puu hengitti hiljaa, sisään ja ulos. Ja ihan ylimpänä, lähinnä pilviä, nukkui laiskiainen.
+
+Sen pituinen se.` },
+    { id:"valmis-kylpysafari", dir:"kylpysafari", title:"Kylpysafari", type:"night",
+      about:"Kylpyvaahdosta nousee krokotiili, norsu ja leijona, ja lopuksi Jaakkoa nukuttaa.",
+      source:"bathtub-safari", book:"Bathtub Safari", who:[["teksti", "Tracy Lynn Chemaly"], ["kuvat", "Robert McEwan"], ["ulkoasu", "Sarah-Jane Williams"]],
+      text:`[[kansi]]
+
+[[01b]]
+
+Oli ilta, ja kylpyhuone tuoksui saippualta. Jaakko istui ammeessa vaahtoa leukaan asti. Kylpyhetki oli hänestä koko päivän paras hetki.
+
+[[01a]]
+
+"Mä oon tässä ihan oven takana", äiti sanoi ja kurkisti vielä sisään. "Muista pestä korvantaustat."
+
+[[02a]]
+
+Vesi liplatti ammeen reunoihin. Lip lap, lip lap.
+
+Vihreä saippuakuppi kellui Jaakon ohi. Se kellui yhteen suuntaan, se kellui toiseen. Ja sitten se heilautti häntäänsä.
+
+Häntäänsä?
+
+[[02b]]
+
+Juuri silloin vaahdosta nousi krokotiili.
+
+[[03]]
+
+Ja hups, Jaakko istui sen selässä.
+
+"Jihuu!" hän huusi.
+
+Kuplista kasvoi pyöreitä puita, ja krokotiili hymyili niin leveästi, että kaikki hampaat näkyivät. Kylpysafari oli alkanut!
+
+[[04a]]
+
+Jaakko teki shampoopulloista kiikarin ja tähysti eteenpäin.
+
+[[04b]]
+
+Hanat natisivat. Ne kiertyivät vasemmalle, ne kiertyivät oikealle, ja yhtäkkiä niiden välistä kasvoi pitkä kärsä. Se kietoutui Jaakon ympärille ja nosti hänet ilmaan.
+
+[[05]]
+
+TÖÖÖT!
+
+Norsu suihkutti lämmintä vettä koko kärsällään, ja Jaakko tanssi sen selässä kuin kesäsateessa.
+
+[[06a]]
+
+Norsun selästä Jaakko näki jotain keltaista. Se nousi vaahdosta ylös, ylös ja vielä vähän ylös.
+
+"Huhuu, täällä alhaalla!" Jaakko huikkasi.
+
+[[06b]]
+
+Kirahvi taivutti kaulansa alas ja hymyili.
+
+[[07]]
+
+Kirahvin kaula oli maailman paras liukumäki.
+
+Viuuuuh... LOISKIS!
+
+[[08a]]
+
+Keltainen pesusieni keinui aalloilla. Pulp, pulp, siitä nousi kuplia, ja sieni alkoi paisua.
+
+[[08b]]
+
+Se sai pienet korvat ja kaksi hammasta. Sitten se avasi silmänsä.
+
+"Virtahepo!" Jaakko nauroi.
+
+[[09]]
+
+Virtahevon selkä oli leveä ja pehmeä. Jaakko pani aurinkolasit päähänsä ja huokaisi tyytyväisenä.
+
+Mutta vaahdon takana liikkui jotain oranssia.
+
+[[10]]
+
+Leijona!
+
+Se nousi kuplien keskeltä, avasi suunsa ammolleen ja...
+
+Hooohhoijaaa.
+
+Se ei karjunutkaan. Se haukotteli.
+
+Haukotus tarttui virtahepoon. Virtahevosta se tarttui kirahviin, kirahvista norsuun ja norsusta krokotiiliin. Ja krokotiilista Jaakkoon.
+
+[[11a]]
+
+"No niin, nyt kuivaksi ja nukkumaan", äiti sanoi. Äidinkin tukassa oli vaahtoa. "Pesitkö korvantaustat?"
+
+[[11b]]
+
+"Norsu pesi", Jaakko sanoi.
+
+[[12]]
+
+Pian Jaakko makasi peiton alla puhtaana ja lämpimänä. Pehmokirahvi nojasi tyynyyn, norsu oli kainalossa ja virtahepo mahan päällä. Krokotiili vahti sängynpäädyssä, ja leijona nukkui jo yöpöydällä.
+
+"Huomenna taas", Jaakko mutisi, ja silmät painuivat kiinni.
+
+Unessa vesi liplatti vielä hiljaa. Lip... lap... lip...
+
+Sen pituinen se.` },
+    { id:"valmis-kilpikonna-etsii-kotiaan", dir:"kilpikonna-etsii-kotiaan", title:"Kilpikonna etsii kotiaan", type:"day",
+      about:"Ystävät auttavat kilpikonnaa etsimään kotia, joka on koko ajan mukana.",
+      source:"tortoise-finds-his-home", book:"Tortoise Finds His Home", who:[["teksti", "Maya Fowler"], ["kuvat", "Katrin Coetzer"], ["ulkoasu", "Damian Gibbs"]],
+      text:`[[kansi]]
+
+[[01]]
+
+Aamutuuli kahisutti savannin heinikkoa. Kilpikonna köpötteli eteenpäin, köp köp köp, ja katseli milloin kauas, milloin heinien juureen.
+
+"Etsitkö sä jotain?" kysyi etana heinänkorren päältä.
+
+"Joo, mun kotia. Ootko sä nähnyt sitä?"
+
+[[02]]
+
+"En oo, mut mä autan sua etsimään!" etana sanoi ja kiipesi kilpikonnan kilven päälle.
+
+Köp köp köp, he menivät mäkeä ylös. He etsivät ja etsivät, mutta kotia ei näkynyt missään.
+
+[[03]]
+
+Piikkisellä oksalla istui varpunen.
+
+"Etsittekö te jotain?"
+
+"Kilpikonnan kotia", etana sanoi. "Ootko sä nähnyt sitä?"
+
+"En oo, mut mä autan!"
+
+[[04]]
+
+Varpunen levitti siipensä ja viuhahti matkaan.
+
+"Odota! Sä meet liian lujaa!" kilpikonna huusi.
+
+"Hups. No, sit mä tuun kyytiin", varpunen sanoi ja lensi takaisin.
+
+Köp köp köp. Nyt kilven päällä istuivat etana ja varpunen. He etsivät ja etsivät, mutta kotia ei näkynyt missään.
+
+[[05]]
+
+Voikukan varrella käveli leppäkerttu.
+
+"Etsittekö te jotain?" se kysyi niin pienellä äänellä, että kaikkien piti pidättää hengitystä.
+
+"Kilpikonnan kotia! Ootko sä nähnyt sitä?"
+
+[[06]]
+
+"En oo, mut mä autan!"
+
+Leppäkerttu lensi kilven reunalle. Nyt siinä istuivat etana, varpunen ja leppäkerttu. He etsivät ja etsivät, mutta kotia ei näkynyt missään.
+
+Tuuli alkoi puhaltaa vähän kovempaa.
+
+[[07]]
+
+Niityllä hiiri sitoi seppelettä päivänkakkaroista.
+
+"Etsittekö te jotain?"
+
+"Kilpikonnan kotia!" kaikki sanoivat yhteen ääneen.
+
+"Mä en oo nähnyt sitä", hiiri sanoi. "Mut mä autan!"
+
+[[08]]
+
+Hiiri kiipesi kyytiin hännän puolelta, seppele tassussa. Nyt kilven päällä istuivat etana, varpunen, leppäkerttu ja hiiri.
+
+Köp... köp... köp. Kilpikonna puuskutti vähän.
+
+Tuuli tempaisi lehtiä maasta ja pyöritti niitä heidän ympärillään.
+
+[[09]]
+
+Sitten taivas meni harmaaksi. Kaukana mäkien takana jyrähti. Tip. Tip, tip.
+
+"Voi, missä mun koti on?" kilpikonna huokaisi.
+
+"Niin, missä se on?" huokaisivat etana, varpunen, leppäkerttu ja hiiri.
+
+[[10]]
+
+Juuri silloin tuuli puhalsi niin lujaa, että koko joukko lensi kyydistä.
+
+Huiiii! Varpunen teki voltin, hiiri kieri kerällä ja leppäkerttu pyöri kuin hyrrä. Etana piti kiinni kilven reunasta, venyi ja venyi ja... plops.
+
+[[11]]
+
+Iso sadepisara tipahti kilpikonnan nenänpäähän.
+
+"Iik!" kilpikonna sanoi ja veti pään ja jalat piiloon. Hups vain.
+
+Sisällä oli kuivaa. Sisällä oli lämmintä. Sisällä tuoksui ihan tutulta.
+
+Kilpikonna avasi toisen silmänsä.
+
+"Hei!" hän huusi. "Täällähän mun koti on!"
+
+[[12]]
+
+Kilpikonna nousi seisomaan. "Tulkaa äkkiä alle, kaikki mahtuu!"
+
+Kaikki kipittivät kilven alle, paitsi etana, joka tuli niin nopeasti kuin etana pääsee.
+
+Rop rop rop, sade rummutti kattoa.
+
+"Sun koti oli mukana koko ajan", hiiri sanoi.
+
+Etana katsoi omaa kuortaan. Sitten sitä alkoi naurattaa. "Mun olis kyllä pitänyt arvata."
+
+Ja kun sade lakkasi, koti lähti taas liikkeelle. Köp köp köp.
+
+Sen pituinen se.` },
+    { id:"valmis-tule-takaisin-kissa", dir:"tule-takaisin-kissa", title:"Tule takaisin, kissa!", type:"day",
+      about:"Kissan pitäisi pysyä korissa, mutta kissa ehtii aina uuteen kepposeen.",
+      source:"come-back-cat", book:"Come Back, Cat!", who:[["teksti", "Nicola Rijsdijk"], ["kuvat", "Karen Lilje"], ["ulkoasu", "Sam Scarborough"]],
+      text:`[[kansi]]
+
+[[01]]
+
+"Tule takaisin, kissa! Leikitään!"
+
+Mutta kissa makasi sohvan alla ja heilutti häntäänsä. Viuh, vauh.
+
+[[02]]
+
+"Istu tässä korissa. Pysy siinä ihan paikallasi."
+
+Kissa istui. Kissa mulkoili. Häntä heilui, viuh, vauh.
+
+Yksi, kaksi, kolme...
+
+[[03]]
+
+...ja kissa roikkui verhossa!
+
+"Tule takaisin, kissa! Sä oot ihan liian korkealla!"
+
+[[04]]
+
+Tömps. Kissa tuli alas. Ja ovi oli raollaan.
+
+"Tule takaisin, kissa! Älä mene ulos!"
+
+Viuh, vauh, sanoi häntä, ja kissa oli jo pihalla.
+
+[[05]]
+
+Pihalla lensi perhosia. Yksi, kaksi, kolme! Kissa juoksi niiden perässä niin lujaa, etteivät tassut ehtineet osua maahan.
+
+[[06]]
+
+Pyykkinarulla roikkui sukkia. Hetken päästä niitä roikkui yksi vähemmän.
+
+"Tule takaisin, kissa! Toi ei oo sun! Toi on isin sukka!"
+
+[[07]]
+
+Kissa kaivoi kukkapenkkiä niin, että multa lensi.
+
+"Tule takaisin, kissa! Mitä sä löysit?"
+
+Kissa löysi etanan.
+
+[[08]]
+
+Ja sitten kissa löysi kanan.
+
+"Tule takaisin, kissa! Toi ei oo sun kaveri!"
+
+KOT KOT KOT! sanoi kana, ja sulkia lensi joka suuntaan.
+
+[[09]]
+
+Sitten oli ihan hiljaista.
+
+"Hei, kissa. Tulitko sä takaisin?"
+
+Kissa istui oven edessä niin kuin mitään ei olisi tapahtunut. Sillä oli lankaa hännässä, sulka korvan takana ja etana niskassa.
+
+[[10]]
+
+"Nyt koriin. On päiväunien aika."
+
+Kissa istui. Kissa hymyili. Häntä heilui ihan vähän, viuh... vauh...
+
+Yksi, kaksi, kolme...
+
+[[11]]
+
+...ja kori oli tyhjä.
+
+"Kissa?"
+
+Lattialla oli sulka, toinen sulka ja pitkä jono kuraisia tassunjälkiä. Ne menivät pöydän ympäri, ne menivät maton poikki ja ne menivät...
+
+[[12]]
+
+...suoraan sänkyyn.
+
+Siellä kissa nukkui, kurat, langat, etanat ja kaikki. Sen suu oli hymyssä.
+
+"Voi, kissa", sanoi pieni ääni. "Hyviä päiväunia."
+
+Häntä heilahti vielä kerran. Viuh.
+
+Sen pituinen se.` },
+    { id:"valmis-kana-joka-halusi-lentaa", dir:"kana-joka-halusi-lentaa", title:"Kana, joka halusi lentää", type:"day",
+      about:"Päivikki harjoittelee lentämistä, vaikka muut kanat nauravat.",
+      source:"amazing-daisy", book:"Amazing Daisy!", who:[["teksti", "Nozizwe Herero"], ["kuvat", "Siya Masuku"], ["ulkoasu", "Leona Ingram"], ["toimitus", "Ester Levinrad"]],
+      text:`[[kansi]]
+
+[[01]]
+
+Aamu valkeni pienellä maatilalla. Kanalan pihalla kolme untuvaista tipua nokki jyviä. Nok, nok, nok.
+
+Neljäs ei nokkinut. Neljäs katseli taivaalle, ja hänen nimensä oli Päivikki.
+
+[[02a]]
+
+"Kun mä oon iso, mä lennän tosi korkealle! Ihan pilviin asti!" Päivikki sanoi ja levitti siipensä.
+
+Muut tiput katsoivat ensin Päivikkiä ja sitten toisiaan.
+
+[[02b]]
+
+Ja sitten ne nauroivat niin, että jyvät menivät väärään kurkkuun.
+
+[[03a]]
+
+"Kanat ei lennä", yksi sanoi.
+
+"Sä oot ihan höpsö", sanoi toinen ja näytti kieltä. "Me ei enää leikitä sun kanssa."
+
+[[03b]]
+
+Päivikin nokka painui alas. Silloin äiti tuli viereen.
+
+"Kaikki kanat osaa räpyttää siipiä", äiti sanoi lempeästi. "Mut lentäminen on kanalle tosi vaikeaa."
+
+[[04]]
+
+Vaikeaa, Päivikki ajatteli. Äiti ei sanonut mahdotonta.
+
+Ja niin Päivikki alkoi harjoitella. Joka päivä, kun muut nokkivat jyviä, kanalan kulmalta kuului räps, räps, räps! Siivet heiluivat ja pöly pöllysi, mutta jalat pysyivät maassa.
+
+[[05]]
+
+Päivät kuluivat. Untuvat vaihtuivat höyheniin, ja Päivikin päähän kasvoi komea punainen harja. Mutta yksi asia pysyi samana.
+
+Kun Päivikki sulki silmänsä, hän lensi. Hän lensi pääskysten rinnalla niin korkealla, että muut kanat näyttivät alhaalla pieniltä kuin leivänmurut.
+
+"Kas, lentävä kana!" pääskyset sanoivat hänen unelmassaan.
+
+[[06a]]
+
+Räps, räps, räps! Ja eräänä aamuna jalat irtosivat maasta. Ne pysyivät irti kokonaisen hetken.
+
+[[06b]]
+
+Sitten maa tuli vastaan.
+
+Tömps!
+
+[[07]]
+
+"Musta ei ikinä tuu lentäjää", Päivikki nyyhkytti. "Muut oli oikeassa."
+
+"Muut ei halua lentää", äiti sanoi. "Sä haluat. Se on iso ero."
+
+[[08]]
+
+Seuraavana päivänä Päivikki kiipesi kanalan tikkaita. Yksi askelma, toinen askelma, kolmas. Sitten hän hyppäsi.
+
+Räps, räps, räps! Ja räps, räps, räps! Ja räps...
+
+[[09]]
+
+TÖMPS!
+
+"Hah hah haa! Johan me sanottiin! Kanat ei lennä!" muut nauroivat ja juoksivat ympäri pihaa.
+
+Päivikki makasi mahallaan pölyssä. Mutta hän ei katsonut muita. Hän katsoi taivaalle, missä pääskyset lensivät, ja huomasi jotain. Ne eivät räpyttäneet koko ajan. Ne levittivät siipensä ja antoivat tuulen auttaa.
+
+[[10]]
+
+Seuraavana aamuna tuuli. Päivikki kiipesi kanalan katolle asti ja odotti, kunnes tuuli pörrötti hänen pyrstöään oikein kunnolla. Sitten hän hyppäsi.
+
+Räps, räps, räps! Ja räps, räps, räps! Ja sitten hän levitti siipensä.
+
+Eikä maa tullutkaan vastaan.
+
+[[11]]
+
+Päivikki lensi!
+
+Tuuli nosti häntä kanalan yli, koivujen yli ja aina vain ylemmäs. Kaksi pääskystä kaarsi hänen viereensä.
+
+"Kas, lentävä kana!" ne sanoivat. Ja tällä kertaa ihan oikeasti.
+
+[[12a]]
+
+Pihalla muut kanat unohtivat jyvänsä.
+
+"Päivikki, sä oot mahtava!" ne huusivat. "Miten sä teit ton? Mekin halutaan!"
+
+Ja pian kanalan katolla oli jono. Räps, räps, räps! Tömps! Räps, räps, räps! Tömps!
+
+[[12b]]
+
+"Hyvin menee!" Päivikki huikkasi pilven reunalta. "Just noin mäkin aloitin!"
+
+Sen pituinen se.` }
+  ];
+
+  // ---------- Ready-made stories ----------
+  // Open picture books by Book Dash (CC BY 4.0) in Finnish. The texts are in READY above and the pictures in the folder valmiit.
+  // A story comes to the library only when someone adds it. After that it is like any other story: it can be edited, narrated and deleted.
+  // Its id is always the same, so it cannot be added twice, and its makers can be shown with it.
+  const PICTURE_MARK = /\[\[([^\]]+)\]\]/g;
+  const readyById = (id) => READY.find((r) => r.id === id);
+  const readyPicture = (r, name) => new URL(`valmiit/${r.dir}/${name}.jpg`, location.href).href;
+  const readyText = (r, address) => r.text.replace(PICTURE_MARK, (mark, name) => `![](${address(name)})`);
+  const readyMinutes = (r) => Math.max(1, Math.round(r.text.replace(PICTURE_MARK, "").replace(/\n+/g, " ").length / 900));
+
+  // The makers of the original book. Shown to everyone at the end of the text, and with links on the story's own page.
+  function creditHtml(id, links){
+    const r = readyById(id);
+    if (!r) return "";
+    const link = (href, text) => links ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>` : text;
+    return `<div class="credit"><img src="valmiit/book-dash.png" alt="Book Dash" width="64" height="32"><p>Perustuu kirjaan ${link(`https://bookdash.org/books/${r.source}/`, escapeHtml(r.book))} (Book Dash, ${link("https://bookdash.org/", "www.bookdash.org")}). ${r.who.map(([job, name]) => `${job} ${escapeHtml(name)}`).join(", ").replace(/^./, (c) => c.toUpperCase())}. Lisenssi ${link("https://creativecommons.org/licenses/by/4.0/deed.fi", "CC BY 4.0")}. Suomennettu ja muokattu Satukirjastoon.</p></div>`;
+  }
+
+  // Stories are added one at a time
+  const adding = { id: null, done: 0, total: 1, queue: [] };
+  function addReady(ids){
+    if (needsNet()) return;
+    adding.queue.push(...ids.filter((id) => readyById(id) && !storyById(id) && adding.id !== id && !adding.queue.includes(id)));
+    if (!adding.id) runAdding(); else renderReady();
+  }
+  async function runAdding(){
+    const added = [];
+    let problem = null;
+    while (adding.queue.length && !problem){
+      const r = readyById(adding.queue.shift());
+      Object.assign(adding, { id: r.id, done: 0, total: 1 });
+      renderReady();
+      try {
+        await addOneReady(r);
+        added.push(r);
+        await refreshLibrary();
+      } catch (err){
+        const refused = /permission-denied|unauthorized/.test(err.code || "");
+        problem = `”${r.title}” ei tullut kirjastoon: ${refused ? "Firebasen säännöt eivät salli tallennusta" : err.message}`;
+        adding.queue = [];
+      }
+      adding.id = null;
+    }
+    renderReady();
+    if (problem) showToast(problem, true);
+    else if (added.length) showToast(added.length > 1 ? `${added.length} satua on nyt kirjastossa` : `”${added[0].title}” on nyt ${added[0].type === "night" ? "unisaduissa" : "päiväsaduissa"}`);
+  }
+  // The pictures go to the library's own storage first and the text last, so an interrupted story never shows up half-finished
+  async function addOneReady(r){
+    const names = [...r.text.matchAll(PICTURE_MARK)].map((m) => m[1]), waiting = [...names], address = {};
+    let failed = null;
+    adding.total = names.length;
+    const carry = async () => {
+      while (waiting.length && !failed){
+        const name = waiting.shift();
+        try {
+          const res = await fetch(readyPicture(r, name));
+          if (!res.ok) throw new Error("kuvaa ei löytynyt");
+          address[name] = await inTime(uploadImageFile(r.id, name, await res.blob()), 60);
+          adding.done++;
+          renderReady();
+        } catch (err){ failed = failed || err; }
+      }
+    };
+    await Promise.all([carry(), carry(), carry()]);
+    const now = Date.now();
+    try {
+      if (failed) throw failed;
+      await inTime(saveStoryDoc(r.id, { title: r.title, text: readyText(r, (name) => address[name]), audioUrl: null, createdAt: now, updatedAt: now, type: r.type }), 30);
+    } catch (err){
+      if (failed || !err.late) deleteStoryImages(r.id);      // a late text may still arrive, and then it needs its pictures
+      throw err;
+    }
+  }
+  // The storage service keeps trying for minutes on a bad connection
+  function inTime(promise, seconds){
+    let timer;
+    const late = Object.assign(new Error("netti ei vastaa"), { late: true });
+    return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(reject, seconds * 1000, late); })]).finally(() => clearTimeout(timer));
+  }
+
+  function readyActionHtml(r){
+    const name = escapeAttr(r.title);
+    const read = `<button class="text-btn" data-action="read-ready" data-id="${r.id}" aria-label="Lue: ${name}">${icon("book")}Lue</button>`;
+    if (adding.id === r.id) return `<div class="progress" style="--done:${(adding.done / adding.total).toFixed(2)}"><i></i><span>Lisätään, ${Math.round(adding.done / adding.total * 100)} %</span></div>`;
+    if (adding.queue.includes(r.id)) return `<div class="progress"><span>Odottaa vuoroaan</span></div>`;
+    return storyById(r.id) ? `${read}<span class="ok">${icon("check")}Kirjastossa</span>`
+      : `${read}<button class="btn-primary" data-action="add-ready" data-id="${r.id}" aria-label="Lisää kirjastoon: ${name}">${icon("plus")}Lisää</button>`;
+  }
+  function renderReady(){
+    const left = READY.filter((r) => !storyById(r.id)), busy = !!adding.id;
+    $("readySummary").textContent = !left.length ? "Kaikki ovat jo kirjastossa" : left.length === 1 ? "1 kuvasatu, jonka voit lisätä kirjastoon" : `${left.length} kuvasatua, jotka voit lisätä kirjastoon`;
+    const list = $("readyList");
+    if (!list.childElementCount) return;
+    for (const r of READY){                          // only what changed, so the pictures stay put
+      const box = list.querySelector(`[data-ready="${r.id}"] .ready-do`), html = readyActionHtml(r);
+      if (box.dataset.now === html) continue;
+      const had = box.contains(document.activeElement);
+      box.innerHTML = box.dataset.now = html;
+      if (had) $("readyList").closest(".modal").focus({ preventScroll:true });
+    }
+    $("readyAllBtn").hidden = busy || left.length < 2;
+    $("readyAllBtn").lastChild.textContent = `Lisää kaikki ${left.length}`;
+  }
+  function openReady(){
+    if (needsNet()) return;
+    if (!$("readyList").childElementCount) $("readyList").innerHTML = READY.map((r) => `<article class="ready-item" data-ready="${r.id}"><img src="${readyPicture(r, "pieni")}" alt="" width="96" height="96" loading="lazy" decoding="async"><div class="ready-text"><h3>${escapeHtml(r.title)}</h3><p class="ready-type">${face(r.type)}${TYPES[r.type].one}, ${readyMinutes(r)} min</p><p>${escapeHtml(r.about)}</p></div><div class="ready-do"></div></article>`).join("");
+    renderReady();
+    openLayer($("readyOverlay"));
+  }
+  // The same reading page as for the stories in the library, but with the pictures straight from the folder
+  function readReady(id){
+    const r = readyById(id);
+    if (r) openReadView(storyById(id) || { id: r.id, title: r.title, type: r.type, updatedAt: 0, text: readyText(r, (name) => readyPicture(r, name)) });
+  }
 
   // ---------- Voice settings ----------
   const settingsOverlay = document.getElementById("settingsOverlay");
